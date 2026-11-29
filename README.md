@@ -260,7 +260,7 @@ Cuatro páginas iguales, una por modalidad, con su método para empezar y lo que
 | **[2×2](https://old-pochmann-3bld.vercel.app/2x2)** | Ortega: la cara (intuitiva), OLL (7 casos, los del 2 looks) y PBL (5 casos) | CLL |
 | **[4×4](https://old-pochmann-3bld.vercel.app/4x4)** | Yau: dos centros, tres aristas de la cruz, los otros centros, la cruz, 3-2-3, el 3×3 y las dos paridades | Bajar de 1:15 |
 | **[Pyraminx](https://old-pochmann-3bld.vercel.app/pyraminx)** | Principiante: puntas, centros, aristas de la base y la capa de arriba (5 casos) | L4E (los 35 casos, también para entrenar) |
-| **[Square-1](https://old-pochmann-3bld.vercel.app/square-1)** | Vandenbergh para empezar: forma de cubo desde la estrella (5 casos), capas, esquinas, aristas y paridad | Vandenbergh completo |
+| **[Square-1](https://old-pochmann-3bld.vercel.app/square-1)** | Vandenbergh para empezar: forma de cubo desde la estrella (5 casos), capas, esquinas, aristas y paridad | Vandenbergh completo, con todos sus casos: forma de cubo (89), CO (7), EO (7), CP (8) y EP con la paridad (99), cada grupo dibujado al abrirlo y en Entrenar |
 
 | Vista | Para qué |
 |:--|:--|
