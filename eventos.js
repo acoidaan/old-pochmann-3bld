@@ -302,8 +302,13 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
     const nx = T.next;
     $('nextBox').innerHTML = nx ? `<div class="panel-head"><h2 id="hNext">${esc(nx.title)}</h2></div>${nx.html}`
       + (nx.set ? `<details class="ev-next-cases"><summary>Ver los ${setOf(nx.set).cases.length} casos</summary>${casesHtml(nx.set)}</details>` : '')
+      // Several sets (the Square-1's full method): each one drawn when it is opened, they are many pictures.
+      + (nx.sets || []).filter((id) => setOf(id)).map((id) => `<details class="ev-next-cases" data-lazy="${esc(id)}"><summary>${esc(setOf(id).name)} · ${setOf(id).cases.length} casos</summary></details>`).join('')
       + (nx.link ? `<p><a href="${esc(nx.link.href)}" target="_blank" rel="noopener">${esc(nx.link.text)}</a></p>` : '') : '';
     $('nextBox').hidden = !nx;
+    $('nextBox').querySelectorAll('details[data-lazy]').forEach((d) => d.addEventListener('toggle', () => {
+      if (d.open && !d.dataset.done) { d.dataset.done = '1'; d.insertAdjacentHTML('beforeend', casesHtml(d.dataset.lazy)); }
+    }));
     renderPath();
   }
   document.addEventListener('click', (ev) => {

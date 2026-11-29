@@ -228,13 +228,72 @@ check('Square-1 · cube shape: each star case has the 6 corners up, its bottom a
 const gapOf = (shape) => { const k = shape.indexOf('c'); const r = shape.slice(k) + shape.slice(0, k); const j = r.indexOf('c', 2); return Math.min(r.slice(2, j).length, r.slice(j + 2).length); };
 check('Square-1 · the five star cases are what their names say: corners together, one, two or three edges between them, facing each other',
   shapes.every((c) => gapOf(Q.layerShape(stS[c.id].bot)) === Number(c.id.split('-')[1])), shapes.map((c) => `${c.id}:${gapOf(Q.layerShape(stS[c.id].bot))}`).join(' '));
-const rest = casesOf(TS).filter((c) => c.sid !== 'forma');
+const rest = casesOf(TS).filter((c) => c.sid !== 'forma' && c.sid !== 'fforma');
 check('Square-1 · every other case starts in cube shape with the layers lined up (as you hold it) and its algorithm solves it',
   rest.every((c) => cube(stS[c.id]) && Q.isSolved(Q.apply(stS[c.id], c.alg))), rest.filter((c) => !cube(stS[c.id])).map((c) => c.id).join(' '));
 check('Square-1 · each case is a state of its step: corners to their layer, then edges with the corners already up, then permutation with every piece in its layer, edges with the corners done',
   !inLayers(stS['co-2']) && !inLayers(stS['co-1']) && stS.eo.top.filter((x) => x.p % 2 === 0 && !x.h).every((x) => x.p < 8) && !inLayers(stS.eo)
   && ['cp', 'ep', 'par'].every((id) => inLayers(stS[id])) && !cornersDone(stS.cp) && cornersDone(stS.ep) && cornersDone(stS.par)
   && stS.swap.top.every((x) => x.p >= 8) && stS.mid.mid === 1 && inLayers(stS.mid) && cornersDone(stS.mid));
+
+// The full Vandenbergh (after the beginner's one): every case of each set, each one once, and what its name says.
+const rotS = (sh) => Array.from({ length: 12 }, (_, r) => sh.slice(r) + sh.slice(0, r)).sort()[0];
+const ownBot = (sh) => sh.split('').reverse().map((ch) => (ch === 'c' ? 'd' : ch === 'd' ? 'c' : ch)).join('');
+const fshape = TS.sets.fforma.cases;
+const shapeKeys = fshape.map((c) => [rotS(Q.layerShape(stS[c.id].top)), rotS(ownBot(Q.layerShape(stS[c.id].bot)))].sort().join('|'));
+check('Square-1 · full cube shape: 89 cases, every pair of layer shapes but the cube once (flipping the puzzle counts as the same), the layer with more corners up and the count in its group, each ending in cube shape',
+  fshape.length === 89 && new Set(shapeKeys).size === 89 && !shapeKeys.includes(`${rotS(SQUARE)}|${rotS(SQUARE)}`)
+  && fshape.every((c) => { const st = stS[c.id]; const t = Q.countCorners(st.top); const b = Q.countCorners(st.bot); const end = Q.apply(st, c.alg); return t >= b && c.group.startsWith(`${t} esquinas arriba y ${b} abajo`) && cube(end) && !cube(st); }),
+  `${fshape.length} ${new Set(shapeKeys).size}`);
+const CSL = [0, 3, 6, 9];
+const ESL = [2, 5, 8, 11];
+const wrongIn = (st, slots) => ({ top: slots.map((k, i) => (st.top[k].p >= 8 ? i : -1)).filter((i) => i >= 0), bot: slots.map((k, i) => (st.bot[k].p < 8 ? i : -1)).filter((i) => i >= 0) });
+const arrOf = (xs) => (xs.length !== 2 ? '' : Math.abs(xs[0] - xs[1]) === 2 ? 'enfrentadas' : 'de al lado');
+const orientOk = (sid, slots, before) => {
+  const cs = TS.sets[sid].cases;
+  const keys = cs.map((c) => { const w = wrongIn(stS[c.id], slots); return `${w.top.length}:${arrOf(w.top)}:${arrOf(w.bot)}`; });
+  return cs.length === 7 && new Set(keys).size === 7 && cs.every((c, i) => {
+    const st = stS[c.id]; const w = wrongIn(st, slots); const k = w.top.length;
+    const named = k === 4 ? /^Las cuatro/.test(c.name) : k === 1 ? /^Una y una/.test(c.name) : new RegExp(`^${['', '', 'Dos y dos', 'Tres y tres'][k]}`).test(c.name) && (k !== 2 || c.name.includes(`arriba ${arrOf(w.top)}, abajo ${arrOf(w.bot)}`));
+    return k > 0 && k === w.bot.length && cube(st) && named && before(st) && keys[i];
+  });
+};
+check('Square-1 · full CO and EO: the 7 cases of each (how many pieces of the other layer, and where), corners already in their layer for EO',
+  orientOk('fco', CSL, () => true) && orientOk('feo', ESL, (st) => CSL.every((k) => st.top[k].p < 8 && st.bot[k].p >= 8)));
+const rot4 = (xs, r) => xs.map((_, i) => xs[(i + r) % 4]);
+const cpOf = (layer, base) => {
+  const ids = CSL.map((k) => (layer[k].p - base) / 2);
+  const all = [];
+  for (let r1 = 0; r1 < 4; r1++) for (let r2 = 0; r2 < 4; r2++) all.push(rot4(ids, r1).map((x) => (x + r2) % 4).join(''));
+  if (all.includes('0123')) return 'bien';
+  return all.some((q) => ['1023', '0213', '0132', '3120'].includes(q)) ? 'dos de al lado cambiadas' : 'dos en diagonal cambiadas';
+};
+const fcpC = TS.sets.fcp.cases;
+const cpKeys = fcpC.map((c) => `${cpOf(stS[c.id].top, 0)}|${cpOf(stS[c.id].bot, 8)}`);
+check('Square-1 · full CP: the 8 cases (each layer fine, two neighbours or two diagonal corners swapped), each once, with every piece in its layer',
+  fcpC.length === 8 && new Set(cpKeys).size === 8 && !cpKeys.includes('bien|bien')
+  && fcpC.every((c, i) => inLayers(stS[c.id]) && c.name === `Arriba ${cpKeys[i].split('|')[0]}; abajo ${cpKeys[i].split('|')[1]}`), cpKeys.join(' '));
+// An edge permutation of a layer, up to turning it before and back after (the corners stay): its name.
+const epOf = (layer, base, below) => {
+  const home = ESL.map((k) => (layer[k].p - base - 1) / 2);
+  const moved = home.map((h, i) => [i, h]).filter(([i, h]) => i !== h);
+  const cw = (step) => ((step === 1) !== below ? 'horario' : 'antihorario');
+  if (!moved.length) return 'bien';
+  if (moved.length === 2) return Math.abs(moved[0][0] - moved[1][0]) === 2 ? 'dos enfrentadas' : 'dos de al lado';
+  if (moved.length === 3) { const pos = moved.map((m) => m[0]).sort((a, b) => a - b); const [i, h] = moved[0]; return `tres, en sentido ${cw(h === pos[(pos.indexOf(i) + 1) % 3] ? 1 : -1)}`; }
+  if (home.every((h, i) => home[h] === i)) return home.every((h, i) => Math.abs(h - i) !== 2) ? 'dos parejas de al lado (Z)' : 'dos parejas enfrentadas (H)';
+  if (home.every((h, i) => h === (i + 1) % 4)) return `las cuatro en sentido ${cw(1)}`;
+  if (home.every((h, i) => h === (i + 3) % 4)) return `las cuatro en sentido ${cw(-1)}`;
+  return 'las cuatro, cruzadas (W)';
+};
+const fepC = TS.sets.fep.cases;
+const epKeys = fepC.map((c) => `${epOf(stS[c.id].top, 0, false)}|${epOf(stS[c.id].bot, 8, true)}`);
+check('Square-1 · full EP: all 99 cases (10 for each layer, both fine left out), each once, with the corners home, named and grouped as they are',
+  fepC.length === 99 && new Set(epKeys).size === 99 && !epKeys.includes('bien|bien')
+  && fepC.every((c, i) => { const st = stS[c.id]; const [t, b] = epKeys[i].split('|'); return CSL.every((k) => st.top[k].p === Q.TOP0[k].p && st.bot[k].p === Q.BOT0[k].p) && inLayers(st) && c.group === `Arriba: ${t}` && c.name === `Abajo: ${b}`; }),
+  epKeys.filter((k, i) => epKeys.indexOf(k) !== i).join(' '));
+check('Square-1 · / (6,0) / (6,0) / (6,0) only turns the middle layer, from any case in cube shape (the full method fixes it at the end)',
+  [...fcpC, ...fepC].every((c) => { const st = stS[c.id]; const t = Q.apply(st, '/ (6,0) / (6,0) / (6,0)'); return t.mid !== st.mid && t.top.every((x, k) => x.p === st.top[k].p && x.h === st.top[k].h) && t.bot.every((x, k) => x.p === st.bot[k].p && x.h === st.bot[k].h); }));
 
 // ---- Scramblers ----
 const scr2 = Array.from({ length: 12 }, () => P.two.scramble());
@@ -429,6 +488,13 @@ check('Square-1 scrambles: 12 slashes, every one possible', scrS.every((s) => s.
   const others = [['4x4', st4, 'barra', /Resuelto/], ['pyraminx', stP, 'll-3', /Resuelto/], ['square-1', stS, 'forma-0', /Forma de cubo/]];
   for (const [page, states, tryId, endMsg] of others) {
     ({ ctx, p } = await open({ viewport: { width: 1280, height: 900 } }, `${SITE}/${page}`));
+    // The full method's sets (Square-1) are drawn only when opened: none before, all after opening them.
+    const lazy = await p.evaluate(() => ({ boxes: document.querySelectorAll('details[data-lazy]').length, drawn: document.querySelectorAll('details[data-lazy] .ev-case').length }));
+    if (lazy.boxes) {
+      await p.evaluate(() => document.querySelectorAll('details[data-lazy]').forEach((d) => { d.open = true; }));
+      await p.waitForFunction(() => [...document.querySelectorAll('details[data-lazy]')].every((d) => d.dataset.done));
+      check(`${page}: the full method's ${lazy.boxes} sets are drawn only when opened`, lazy.drawn === 0 && (page !== 'square-1' || lazy.boxes === 5), JSON.stringify(lazy));
+    }
     const got = await p.evaluate(() => ({ states: Object.fromEntries(Object.values(window.EvPage.T.sets).flatMap((s) => s.cases).map((c) => [c.id, window.EvPage.caseState(c)])), cards: document.querySelectorAll('.ev-case').length, svgs: document.querySelectorAll('.ev-case svg').length, scr: window.EvPage.state().scramble }));
     const n = Object.keys(states).length;
     check(`${page}: the page draws the model's states, every case with its picture (L4E inside its «Ver los 35 casos»), and a scramble`, Object.keys(states).every((k) => JSON.stringify(got.states[k]) === JSON.stringify(states[k])) && got.cards === n && got.svgs === n && got.scr.length > 10, `${got.cards}/${n}`);
