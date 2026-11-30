@@ -138,6 +138,10 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
       tokens: (alg) => Q.parse(alg).map((m) => (m === '/' ? '/' : `(${m.x},${m.y})`)),
       scramble: () => Q.scramble(), draw: (st, kind, o) => Q.draw(st, o), stepPic: 'sq1', scrPic: (st, o) => Q.draw(st, o),
       solvedNow: (st) => !!Q.solvedUpTo(st), shapeNow: (st) => Q.cubeShape(st) || (Q.isSquare(st.top) && Q.isSquare(st.bot)),
+      // From the scramble to the star, and which of the beginner's star cases comes after: the edges between the
+      // two corners left in the other layer, on the shorter side (as in «La forma de cubo»).
+      toStar: Q.toStar,
+      starGap: (layer) => { const sh = Q.layerShape(layer); const k = sh.indexOf('c'); const r = sh.slice(k) + sh.slice(0, k); const j = r.indexOf('c', 2); return Math.min(j - 2, 12 - j - 2); },
     };
   })();
   const setOf = (id) => T.sets[id];
@@ -398,8 +402,31 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
     let pic = '';
     try { if (scramble) pic = PZ.scrPic(PZ.apply(PZ.model.solved ? PZ.model.solved() : PZ.held(), scramble), { label: 'Cómo queda el puzle tras la mezcla' }); } catch (e) { pic = ''; }
     $('scrPic').innerHTML = pic;
+    renderStar();
     document.dispatchEvent(new CustomEvent('ev:scramble'));
   }
+  // Square-1: the shortest way from this scramble to the star, step by step with its pictures (worked out when
+  // the box is opened).
+  function renderStar() {
+    const box = $('starBox');
+    box.hidden = !PZ.toStar || !scramble;
+    $('starSteps').innerHTML = '';
+    if (!box.hidden && box.open) fillStar();
+  }
+  function fillStar() {
+    let r = null;
+    try { r = PZ.toStar(PZ.apply(PZ.model.solved(), scramble)); } catch (e) { r = null; }
+    if (!r) { $('starSteps').innerHTML = '<p class="hint">No he podido calcularlo.</p>'; return; }
+    const pic = (st, label) => PZ.draw(st, 'sq1', { label, width: 220 });
+    const turnTxt = (m) => (m.x || m.y ? `Gira <b class="m">(${m.x},${m.y})</b> y haz <b class="m">/</b>` : 'Haz <b class="m">/</b>');
+    const last = r.steps.length ? r.steps[r.steps.length - 1].after : PZ.apply(PZ.model.solved(), scramble);
+    const other = r.at === 'top' ? last.bot : last.top;
+    const caseOf = T.sets.forma && T.sets.forma.cases.find((c) => c.id === `forma-${PZ.starGap(other)}`);
+    $('starSteps').innerHTML = `<p class="hint">Sujeta el puzle como queda tras la mezcla. En cada paso, gira las dos capas lo que dice (te queda como en el dibujo) y haz /. ${r.steps.length ? `Son ${r.steps.length} /.` : 'Ya está en estrella.'}</p>`
+      + `<ol class="ev-star-steps">${r.steps.map((m, i) => `<li><p>${turnTxt(m)}</p>${pic(m.turned, `Paso ${i + 1}, antes de /`)}</li>`).join('')}`
+      + `<li><p><b>¡Estrella${r.at === 'bot' ? ' abajo' : ''}!</b> ${r.at === 'bot' ? 'Dale la vuelta al puzle para tenerla arriba. ' : ''}${caseOf ? `Ahora sigue con «${esc(caseOf.name)}» de Aprender → La forma de cubo.` : ''}</p>${pic(last, 'La estrella')}</li></ol>`;
+  }
+  $('starBox').addEventListener('toggle', () => { if ($('starBox').open && !$('starSteps').innerHTML) fillStar(); });
   $('newScr').addEventListener('click', () => { if (!['run', 'inspect', 'ihold', 'iready'].includes(timer.phase)) newScramble(); });
   const inspectOn = () => D.settings().inspect;
   const typing = (el) => el && ((el.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit'].includes(el.type)) || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);

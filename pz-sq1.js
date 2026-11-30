@@ -109,6 +109,44 @@
   const cubeShape = (s) => s.mid === 0 && isSquare(s.top) && isSquare(s.bot);
   const countCorners = (layer) => new Set(layer.filter((x) => PIECES[x.p].kind === 'c').map((x) => x.p)).size;
 
+  // ================= To the star =================
+  // The shortest way (in slashes) from any state to a star: one layer with the 6 corners that fit. Breadth-first
+  // over the shapes (a few thousand), trying small turns first so the steps read easily. Each step is the turn
+  // of both layers, then /; `at` says which layer ends with the star.
+  const ORD = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6];
+  const starOf = (s) => (countCorners(s.top) === 6 ? 'top' : countCorners(s.bot) === 6 ? 'bot' : '');
+  function toStar(s0) {
+    if (starOf(s0)) return { steps: [], at: starOf(s0) };
+    const key = (s) => `${layerShape(s.top)}|${layerShape(s.bot)}`;
+    const seen = new Map([[key(s0), null]]);
+    let frontier = [s0];
+    while (frontier.length) {
+      const next = [];
+      for (const s of frontier) {
+        for (const x of ORD) {
+          for (const y of ORD) {
+            const t = turn(s, x, y);
+            if (!sliceable(t)) continue;
+            const n = slash(t);
+            const k = key(n);
+            if (seen.has(k)) continue;
+            seen.set(k, { from: key(s), x, y });
+            if (starOf(n)) {
+              const steps = [];
+              for (let kk = k; seen.get(kk); kk = seen.get(kk).from) steps.unshift({ x: seen.get(kk).x, y: seen.get(kk).y });
+              let st = s0;
+              steps.forEach((m) => { m.turned = turn(st, m.x, m.y); st = slash(m.turned); m.after = st; });
+              return { steps, at: starOf(st) };
+            }
+            next.push(n);
+          }
+        }
+      }
+      frontier = next;
+    }
+    return null;
+  }
+
   // ================= Random-move scrambles =================
   // Each step: turn both layers by a random amount (not both zero) so that the slice can go through, then /.
   function scramble(rand = Math.random, slashes = 12) {
@@ -188,7 +226,7 @@
     return `<svg class="pz-sq1" viewBox="0 0 ${(W * 2).toFixed(0)} ${Ht.toFixed(0)}" width="${opts.width || Math.round(W * 2)}"${label}>${body}</svg>`;
   }
 
-  const api = { parse, write, apply, invert, turn, slash, solved, clone, isSolved, solvedUpTo, sliceable, cubeShape, isSquare, layerShape, countCorners, scramble, draw, PIECES, NAMES, TOP0, BOT0 };
+  const api = { parse, write, apply, invert, turn, slash, solved, clone, isSolved, solvedUpTo, sliceable, cubeShape, isSquare, layerShape, countCorners, toStar, scramble, draw, PIECES, NAMES, TOP0, BOT0 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PzSq1 = api;
 })(typeof window !== 'undefined' ? window : globalThis);
