@@ -300,6 +300,8 @@ check('Square-1 · notation: with (1,0) the front of the top goes left, with (0,
   Q.turn(Q.solved(), 1, 0).top[6].p === Q.solved().top[5].p && Q.turn(Q.solved(), 0, 1).bot[4].p === Q.solved().bot[5].p && /delante de arriba se va a la <b>izquierda/.test(TS.notation));
 // To the star: from any scramble, the shortest way (at most 4 slashes) really ends in a star.
 const starRuns = Array.from({ length: 60 }, () => Q.apply(Q.solved(), Q.scramble())).map((st) => { const r = Q.toStar(st); let s2 = st; r.steps.forEach((m) => { s2 = Q.slash(Q.turn(s2, m.x, m.y)); }); return { n: r.steps.length, ok: Q.countCorners(r.at === 'top' ? s2.top : s2.bot) === 6 }; });
+const cubeRuns = Array.from({ length: 40 }, () => Q.apply(Q.solved(), Q.scramble())).map((st) => { const r = Q.toCube(st); let s2 = st; r.steps.forEach((m) => { s2 = Q.slash(Q.turn(s2, m.x, m.y)); }); s2 = Q.turn(s2, r.align.x, r.align.y); return { n: r.steps.length, ok: cube(s2) }; });
+check('Square-1 · straight to cube shape: from 40 scrambles, the shortest way (7 slashes at most) and a last turn leave both layers square and lined up', cubeRuns.every((x) => x.ok && x.n <= 7), cubeRuns.map((x) => x.n).join(''));
 check('Square-1 · to the star: from 60 scrambles, each way ends with 6 corners in one layer, in 4 slashes at most', starRuns.every((x) => x.ok && x.n <= 4), starRuns.map((x) => x.n).join(''));
 
 // ---- Scramblers ----
@@ -531,9 +533,20 @@ check('Square-1 scrambles: 12 slashes, every one possible', scrS.every((s) => s.
       await p.evaluate(() => window.EvPage.showView('crono'));
       await p.click('#starBox summary');
       await p.waitForSelector('.ev-star-steps li');
-      const star = await p.evaluate(() => ({ steps: document.querySelectorAll('.ev-star-steps li').length, pics: document.querySelectorAll('.ev-star-steps svg').length, txt: document.getElementById('starSteps').textContent, scr: window.EvPage.state().scramble, other: [...document.querySelectorAll('#starBox')].every((d) => !d.hidden) }));
-      const moves = [...star.txt.matchAll(/Gira \((-?\d+),(-?\d+)\)|Haz \//g)].length;
-      check('square-1: «Cómo llegar a la estrella» under the scramble: each step with its picture, ending in the star and the beginner\'s case that follows', star.other && star.steps >= 1 && star.pics === star.steps && moves === star.steps - 1 && /Estrella/.test(star.txt) && (/La forma de cubo/.test(star.txt) || star.steps === 1), JSON.stringify(star).slice(0, 300));
+      const readSteps = () => p.evaluate(() => ({ steps: document.querySelectorAll('.ev-star-steps li').length, pics: document.querySelectorAll('.ev-star-steps svg').length, txt: document.getElementById('starSteps').textContent, shown: !document.getElementById('starBox').hidden }));
+      const toCube = await readSteps();
+      await p.check('input[name="shapeGoal"][value="star"]');
+      await p.waitForFunction(() => /Estrella/.test(document.getElementById('starSteps').textContent));
+      const toStar = await readSteps();
+      await p.check('input[name="shapeGoal"][value="cube"]');
+      await p.fill('#shapeScr', '/ (-3,-3) / (0,1) / (-2,-2) / (1,-2) / (-2,-2) /');
+      await p.press('#shapeScr', 'Enter');
+      await p.waitForFunction(() => /Con tu mezcla/.test(document.getElementById('starSteps').textContent));
+      const own = await readSteps();
+      const turns = [...own.txt.matchAll(/Gira \((-?\d+),(-?\d+)\) y haz \/|Haz \//g)].length;
+      check('square-1: «Cómo llegar a la forma de cubo» under the scramble: straight to cube shape or to the star, each step with its picture, also from a scramble typed in (Square/Barrel: 6 /, as SpeedCubeDB)',
+        toCube.shown && toCube.steps >= 1 && toCube.pics === toCube.steps && /Forma de cubo/.test(toCube.txt)
+        && toStar.pics === toStar.steps && /Estrella/.test(toStar.txt) && own.steps === 7 && turns === 6 && /Son 6 \//.test(own.txt), JSON.stringify([toCube.steps, toStar.steps, own.steps, turns]));
       await p.evaluate(() => window.EvPage.showView('aprender'));
     }
     const got = await p.evaluate(() => ({ states: Object.fromEntries(Object.values(window.EvPage.T.sets).flatMap((s) => s.cases).map((c) => [c.id, window.EvPage.caseState(c)])), cards: document.querySelectorAll('.ev-case').length, svgs: document.querySelectorAll('.ev-case svg').length, scr: window.EvPage.state().scramble }));
