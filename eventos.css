@@ -241,3 +241,8 @@ body.ev-focus { padding-bottom: 20px; }
 .pl-sub { margin: 6px 0 0; font-size: 15px; }
 /* Many sets to train (the Square-1 with its full method): the picker wraps instead of running off the page. */
 #trSets { flex-wrap: wrap; max-width: 100%; border-radius: var(--r); }
+/* Square-1: the steps from the scramble to the star. */
+.ev-star-steps { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 12px; }
+.ev-star-steps p { margin: 0 0 4px; }
+.ev-star-steps svg { width: min(100%, 260px); height: auto; }
+.ev-star-steps .m { font-family: var(--font-mono); }

@@ -295,6 +295,10 @@ check('Square-1 · full EP: all 99 cases (10 for each layer, both fine left out)
 check('Square-1 · / (6,0) / (6,0) / (6,0) only turns the middle layer, from any case in cube shape (the full method fixes it at the end)',
   [...fcpC, ...fepC].every((c) => { const st = stS[c.id]; const t = Q.apply(st, '/ (6,0) / (6,0) / (6,0)'); return t.mid !== st.mid && t.top.every((x, k) => x.p === st.top[k].p && x.h === st.top[k].h) && t.bot.every((x, k) => x.p === st.bot[k].p && x.h === st.bot[k].h); }));
 
+// To the star: from any scramble, the shortest way (at most 4 slashes) really ends in a star.
+const starRuns = Array.from({ length: 60 }, () => Q.apply(Q.solved(), Q.scramble())).map((st) => { const r = Q.toStar(st); let s2 = st; r.steps.forEach((m) => { s2 = Q.slash(Q.turn(s2, m.x, m.y)); }); return { n: r.steps.length, ok: Q.countCorners(r.at === 'top' ? s2.top : s2.bot) === 6 }; });
+check('Square-1 · to the star: from 60 scrambles, each way ends with 6 corners in one layer, in 4 slashes at most', starRuns.every((x) => x.ok && x.n <= 4), starRuns.map((x) => x.n).join(''));
+
 // ---- Scramblers ----
 const scr2 = Array.from({ length: 12 }, () => P.two.scramble());
 check('2×2 scrambles: random state, at least 4 turns away, WCA letters only', scr2.every((s) => /^([RUF]['2]? ?)+$/.test(s) && !M2.isSolved(M2.apply(M2.solved(), s))));
@@ -494,6 +498,15 @@ check('Square-1 scrambles: 12 slashes, every one possible', scrS.every((s) => s.
       await p.evaluate(() => document.querySelectorAll('details[data-lazy]').forEach((d) => { d.open = true; }));
       await p.waitForFunction(() => [...document.querySelectorAll('details[data-lazy]')].every((d) => d.dataset.done));
       check(`${page}: the full method's ${lazy.boxes} sets are drawn only when opened`, lazy.drawn === 0 && (page !== 'square-1' || lazy.boxes === 5), JSON.stringify(lazy));
+    }
+    if (page === 'square-1') {
+      await p.evaluate(() => window.EvPage.showView('crono'));
+      await p.click('#starBox summary');
+      await p.waitForSelector('.ev-star-steps li');
+      const star = await p.evaluate(() => ({ steps: document.querySelectorAll('.ev-star-steps li').length, pics: document.querySelectorAll('.ev-star-steps svg').length, txt: document.getElementById('starSteps').textContent, scr: window.EvPage.state().scramble, other: [...document.querySelectorAll('#starBox')].every((d) => !d.hidden) }));
+      const moves = [...star.txt.matchAll(/Gira \((-?\d+),(-?\d+)\)|Haz \//g)].length;
+      check('square-1: «Cómo llegar a la estrella» under the scramble: each step with its picture, ending in the star and the beginner\'s case that follows', star.other && star.steps >= 1 && star.pics === star.steps && moves === star.steps - 1 && /Estrella/.test(star.txt) && (/La forma de cubo/.test(star.txt) || star.steps === 1), JSON.stringify(star).slice(0, 300));
+      await p.evaluate(() => window.EvPage.showView('aprender'));
     }
     const got = await p.evaluate(() => ({ states: Object.fromEntries(Object.values(window.EvPage.T.sets).flatMap((s) => s.cases).map((c) => [c.id, window.EvPage.caseState(c)])), cards: document.querySelectorAll('.ev-case').length, svgs: document.querySelectorAll('.ev-case svg').length, scr: window.EvPage.state().scramble }));
     const n = Object.keys(states).length;
