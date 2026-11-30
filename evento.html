@@ -93,7 +93,13 @@
           </div>
           <p class="fr-scr" id="scr" aria-live="polite"></p>
           <details class="ev-scrpic" id="scrPicBox"><summary>Cómo queda tras mezclar</summary><div id="scrPic"></div></details>
-          <details class="ev-scrpic ev-star" id="starBox" hidden><summary>Cómo llegar a la estrella</summary><div id="starSteps"></div></details>
+          <details class="ev-scrpic ev-star" id="starBox" hidden><summary>Cómo llegar a la forma de cubo</summary>
+            <div class="sv-from" role="group" aria-label="Hasta dónde">
+              <label><input type="radio" name="shapeGoal" value="cube" checked> Hasta la forma de cubo, directo</label>
+              <label><input type="radio" name="shapeGoal" value="star"> Hasta la estrella (principiante)</label>
+            </div>
+            <label class="field sv-field"><span class="field-title">Otra mezcla (si la dejas vacía, la de arriba)</span><input type="text" id="shapeScr" autocomplete="off" spellcheck="false" placeholder="(1,0) / (-1,2) / …"></label>
+            <div id="starSteps"></div></details>
         </div>
         <div class="ev-opts">
           <label class="check"><input type="checkbox" id="optInspect"> Inspección de 15 s, como en la WCA</label>

@@ -140,7 +140,7 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
       solvedNow: (st) => !!Q.solvedUpTo(st), shapeNow: (st) => Q.cubeShape(st) || (Q.isSquare(st.top) && Q.isSquare(st.bot)),
       // From the scramble to the star, and which of the beginner's star cases comes after: the edges between the
       // two corners left in the other layer, on the shorter side (as in «La forma de cubo»).
-      toStar: Q.toStar,
+      toStar: Q.toStar, toCube: Q.toCube,
       notationView: (el) => window.Sq1View && window.Sq1View.mount(el, Q),
       starGap: (layer) => { const sh = Q.layerShape(layer); const k = sh.indexOf('c'); const r = sh.slice(k) + sh.slice(0, k); const j = r.indexOf('c', 2); return Math.min(j - 2, 12 - j - 2); },
     };
@@ -416,18 +416,31 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
     if (!box.hidden && box.open) fillStar();
   }
   function fillStar() {
-    let r = null;
-    try { r = PZ.toStar(PZ.apply(PZ.model.solved(), scramble)); } catch (e) { r = null; }
+    const own = $('shapeScr').value.trim();
+    const goal = document.querySelector('input[name="shapeGoal"]:checked').value;
+    let st = null;
+    try { st = PZ.apply(PZ.model.solved(), own || scramble); } catch (e) { st = null; }
+    if (!st) { $('starSteps').innerHTML = '<p class="hint" role="alert">Esa mezcla no la entiendo, o no se puede hacer: escríbela como (1,0) / (-1,2) / …</p>'; return; }
+    const r = goal === 'star' ? PZ.toStar(st) : PZ.toCube(st);
     if (!r) { $('starSteps').innerHTML = '<p class="hint">No he podido calcularlo.</p>'; return; }
-    const pic = (st, label) => PZ.draw(st, 'sq1', { label, width: 220 });
+    const pic = (s2, label) => PZ.draw(s2, 'sq1', { label, width: 220 });
     const turnTxt = (m) => (m.x || m.y ? `Gira <b class="m">(${m.x},${m.y})</b> y haz <b class="m">/</b>` : 'Haz <b class="m">/</b>');
-    const last = r.steps.length ? r.steps[r.steps.length - 1].after : PZ.apply(PZ.model.solved(), scramble);
-    const other = r.at === 'top' ? last.bot : last.top;
-    const caseOf = T.sets.forma && T.sets.forma.cases.find((c) => c.id === `forma-${PZ.starGap(other)}`);
-    $('starSteps').innerHTML = `<p class="hint">Sujeta el puzle como queda tras la mezcla. En cada paso, gira las dos capas lo que dice (te queda como en el dibujo) y haz /. ${r.steps.length ? `Son ${r.steps.length} /.` : 'Ya está en estrella.'}</p>`
-      + `<ol class="ev-star-steps">${r.steps.map((m, i) => `<li><p>${turnTxt(m)}</p>${pic(m.turned, `Paso ${i + 1}, antes de /`)}</li>`).join('')}`
-      + `<li><p><b>¡Estrella${r.at === 'bot' ? ' abajo' : ''}!</b> ${r.at === 'bot' ? 'Dale la vuelta al puzle para tenerla arriba. ' : ''}${caseOf ? `Ahora sigue con «${esc(caseOf.name)}» de Aprender → La forma de cubo.` : ''}</p>${pic(last, 'La estrella')}</li></ol>`;
+    const last = r.steps.length ? r.steps[r.steps.length - 1].after : st;
+    let end;
+    if (goal === 'star') {
+      const other = r.at === 'top' ? last.bot : last.top;
+      const caseOf = T.sets.forma && T.sets.forma.cases.find((c) => c.id === `forma-${PZ.starGap(other)}`);
+      end = `<li><p><b>¡Estrella${r.at === 'bot' ? ' abajo' : ''}!</b> ${r.at === 'bot' ? 'Dale la vuelta al puzle para tenerla arriba. ' : ''}${caseOf ? `Ahora sigue con «${esc(caseOf.name)}» de Aprender → La forma de cubo.` : ''}</p>${pic(last, 'La estrella')}</li>`;
+    } else {
+      const al = r.align && (r.align.x || r.align.y) ? ` Gira <b class="m">(${r.align.x},${r.align.y})</b> para dejar las dos capas rectas.` : '';
+      end = `<li><p><b>¡Forma de cubo!</b>${al} Sigue con las esquinas a su capa. Si la capa del medio queda torcida, se arregla al final.</p>${pic(r.align ? r.align.after : last, 'La forma de cubo')}</li>`;
+    }
+    $('starSteps').innerHTML = `<p class="hint">${own ? 'Con tu mezcla, desde resuelto (blanco arriba, verde delante).' : 'Sujeta el puzle como queda tras la mezcla.'} En cada paso, gira las dos capas lo que dice (te queda como en el dibujo) y haz /. ${r.steps.length ? `Son ${r.steps.length} /, lo más corto.` : 'Ya está.'}</p>`
+      + `<ol class="ev-star-steps">${r.steps.map((m, i) => `<li><p>${turnTxt(m)}</p>${pic(m.turned, `Paso ${i + 1}, antes de /`)}</li>`).join('')}${end}</ol>`;
   }
+  $('shapeScr').addEventListener('change', () => { if ($('starBox').open) fillStar(); });
+  $('shapeScr').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); if ($('starBox').open) fillStar(); } });
+  document.querySelectorAll('input[name="shapeGoal"]').forEach((r) => r.addEventListener('change', () => { if ($('starBox').open) fillStar(); }));
   $('starBox').addEventListener('toggle', () => { if ($('starBox').open && !$('starSteps').innerHTML) fillStar(); });
   $('newScr').addEventListener('click', () => { if (!['run', 'inspect', 'ihold', 'iready'].includes(timer.phase)) newScramble(); });
   const inspectOn = () => D.settings().inspect;

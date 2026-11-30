@@ -115,8 +115,17 @@
   // of both layers, then /; `at` says which layer ends with the star.
   const ORD = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6];
   const starOf = (s) => (countCorners(s.top) === 6 ? 'top' : countCorners(s.bot) === 6 ? 'bot' : '');
-  function toStar(s0) {
-    if (starOf(s0)) return { steps: [], at: starOf(s0) };
+  // Breadth-first over the shapes until `done(state)`; the steps, each with the state after its turn and after
+  // its slash.
+  function shortest(s0, done) {
+    const build = (k, seen) => {
+      const steps = [];
+      for (let kk = k; seen.get(kk); kk = seen.get(kk).from) steps.unshift({ x: seen.get(kk).x, y: seen.get(kk).y });
+      let st = s0;
+      steps.forEach((m) => { m.turned = turn(st, m.x, m.y); st = slash(m.turned); m.after = st; });
+      return { steps, end: st };
+    };
+    if (done(s0)) return { steps: [], end: s0 };
     const key = (s) => `${layerShape(s.top)}|${layerShape(s.bot)}`;
     const seen = new Map([[key(s0), null]]);
     let frontier = [s0];
@@ -131,13 +140,7 @@
             const k = key(n);
             if (seen.has(k)) continue;
             seen.set(k, { from: key(s), x, y });
-            if (starOf(n)) {
-              const steps = [];
-              for (let kk = k; seen.get(kk); kk = seen.get(kk).from) steps.unshift({ x: seen.get(kk).x, y: seen.get(kk).y });
-              let st = s0;
-              steps.forEach((m) => { m.turned = turn(st, m.x, m.y); st = slash(m.turned); m.after = st; });
-              return { steps, at: starOf(st) };
-            }
+            if (done(n)) return build(k, seen);
             next.push(n);
           }
         }
@@ -145,6 +148,18 @@
       frontier = next;
     }
     return null;
+  }
+  function toStar(s0) {
+    const r = shortest(s0, (s) => !!starOf(s));
+    return r && { steps: r.steps, at: starOf(r.end) };
+  }
+  // Straight to cube shape (the middle layer left as it comes), and the last turn that lines both layers up.
+  function toCube(s0) {
+    const r = shortest(s0, (s) => isSquare(s.top) && isSquare(s.bot));
+    if (!r) return null;
+    let align = null;
+    for (const x of ORD) for (const y of ORD) if (!align && layerShape(turn(r.end, x, y).top) === 'cdecdecdecde' && layerShape(turn(r.end, x, y).bot) === 'cdecdecdecde') align = { x, y, after: turn(r.end, x, y) };
+    return { steps: r.steps, align };
   }
 
   // ================= Random-move scrambles =================
@@ -228,7 +243,7 @@
     return `<svg class="pz-sq1" viewBox="0 0 ${(W * 2).toFixed(0)} ${Ht.toFixed(0)}" width="${opts.width || Math.round(W * 2)}"${label}>${body}</svg>`;
   }
 
-  const api = { parse, write, apply, invert, turn, slash, solved, clone, isSolved, solvedUpTo, sliceable, cubeShape, isSquare, layerShape, countCorners, toStar, scramble, draw, PIECES, NAMES, TOP0, BOT0 };
+  const api = { parse, write, apply, invert, turn, slash, solved, clone, isSolved, solvedUpTo, sliceable, cubeShape, isSquare, layerShape, countCorners, toStar, toCube, scramble, draw, PIECES, NAMES, TOP0, BOT0 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PzSq1 = api;
 })(typeof window !== 'undefined' ? window : globalThis);
