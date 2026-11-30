@@ -500,6 +500,31 @@ check('Square-1 scrambles: 12 slashes, every one possible', scrS.every((s) => s.
       check(`${page}: the full method's ${lazy.boxes} sets are drawn only when opened`, lazy.drawn === 0 && (page !== 'square-1' || lazy.boxes === 5), JSON.stringify(lazy));
     }
     if (page === 'square-1') {
+      // The notation to play with: the buttons turn the drawing as the model does, / only when it can go through,
+      // and an algorithm from SpeedCubeDB goes move by move from the case it solves to cube shape.
+      await p.evaluate(() => window.EvPage.showView('aprender'));
+      await p.click('#notationBox summary');
+      const svState = () => p.evaluate(() => JSON.parse(document.querySelector('.sv').dataset.state));
+      const waitIdle = () => p.waitForTimeout(400);
+      for (const sel of ['[data-sv="1,0"]', '[data-sv="1,0"]', '[data-sv="0,-1"]']) { await p.click(sel); await waitIdle(); }
+      const afterTurns = await svState();
+      const slashOff = await p.evaluate(() => document.getElementById('svSlash').disabled);
+      await p.click('[data-sv="-1,0"]'); await waitIdle();
+      await p.click('[data-sv="0,1"]'); await waitIdle();
+      await p.click('#svSlash'); await waitIdle();
+      const afterSlash = await svState();
+      await p.fill('#svAlg', '/2,2/-1,2/2,2/0,-1/3,3/');
+      await p.press('#svAlg', 'Enter');
+      const startCase = await svState();
+      for (let k = 0; k < 11; k++) { await p.click('#svNext'); await waitIdle(); }
+      const end = await svState();
+      const say = await p.textContent('#svSay');
+      const barrel = Q.apply(Q.solved(), Q.invert('/ (2,2) / (-1,2) / (2,2) / (0,-1) / (3,3) /'));
+      check('square-1: the notation viewer turns the drawing as the model (and / only when it goes through), and plays a SpeedCubeDB algorithm from its case to cube shape',
+        JSON.stringify(afterTurns) === JSON.stringify(Q.turn(Q.solved(), 2, -1)) && slashOff
+        && JSON.stringify(afterSlash) === JSON.stringify(Q.slash(Q.turn(Q.solved(), 1, 0)))
+        && JSON.stringify(startCase) === JSON.stringify(barrel) && Q.isSquare(end.top) && Q.isSquare(end.bot) && /Fin del algoritmo/.test(say),
+        JSON.stringify([JSON.stringify(afterTurns) === JSON.stringify(Q.turn(Q.solved(), 2, -1)), slashOff, JSON.stringify(afterSlash) === JSON.stringify(Q.slash(Q.turn(Q.solved(), 1, 0))), JSON.stringify(startCase) === JSON.stringify(barrel), Q.isSquare(end.top), Q.isSquare(end.bot)]));
       await p.evaluate(() => window.EvPage.showView('crono'));
       await p.click('#starBox summary');
       await p.waitForSelector('.ev-star-steps li');

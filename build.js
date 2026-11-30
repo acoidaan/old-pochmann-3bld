@@ -18,7 +18,7 @@ for (const f of fs.readdirSync(path.join(__dirname, 'vendor')).filter((x) => !x.
 
 // Static files get a content hash in their URL, so browsers and the service worker never keep stale copies.
 const ASSETS = ['audio/eight.mp3', 'audio/twelve.mp3', 'app.css', 'sections.js', 'cubemodel.js', 'notation.js', 'follow.js', 'core.js', 'learn.js', 'm2.js', 'syncplan.js', 'social.js', 'stream.js', 'cube.js', 'fridrich.css', 'cfop.js', 'cfopf2l.js', 'cfopfull.js', 'cfopstats.js', 'smartcube.js', 'practice.js', 'fridrich-progreso.js', 'fridrich-cruz.js', 'fridrich-sync.js', 'fridrich.js', 'lbl.js', 'principiante.css', 'principiante.js', 'cubefab.js', 'bldprogress.js', 'bldalgs.js', 'awake.js',
-  'evicons.js', 'evdata.js', 'evsync.js', 'eventos.css', 'eventos.js', 'plan.js', 'pz-cube.js', 'pz-pyra.js', 'pz-sq1.js', 'ev-222.js', 'ev-444.js', 'ev-pyram.js', 'ev-sq1.js'];
+  'evicons.js', 'evdata.js', 'evsync.js', 'eventos.css', 'eventos.js', 'plan.js', 'pz-cube.js', 'pz-pyra.js', 'pz-sq1.js', 'sq1view.js', 'ev-222.js', 'ev-444.js', 'ev-pyram.js', 'ev-sq1.js'];
 const versions = {};
 const all = crypto.createHash('sha1');
 for (const f of ASSETS) {
@@ -38,7 +38,7 @@ const EVENT_PAGES = [
     desc: 'El 4×4 con Yau: dos centros, la cruz, los otros centros, las aristas con 3-2-3, el 3×3 y las dos paridades, con cronómetro con inspección y rondas de 5 como en la WCA.' },
   { file: 'pyraminx.html', ev: 'pyram', name: 'Pyraminx', title: 'Pyraminx · Principiante y L4E', method: 'Principiante y después L4E', methodName: 'El método principiante', phase: '3 · feb 2027', scripts: ['pz-pyra.js', 'ev-pyram.js'],
     desc: 'El Pyraminx capa a capa y después L4E (sus 35 casos): dibujos, mezclas de estado aleatorio como las de la WCA, cronómetro con inspección y rondas de 5.' },
-  { file: 'square-1.html', ev: 'sq1', name: 'Square-1', title: 'Square-1 · Vandenbergh', method: 'Forma, capas y permutación (Vandenbergh)', methodName: 'Vandenbergh', phase: '4 · mar/abr 2027', scripts: ['pz-sq1.js', 'ev-sq1.js'],
+  { file: 'square-1.html', ev: 'sq1', name: 'Square-1', title: 'Square-1 · Vandenbergh', method: 'Forma, capas y permutación (Vandenbergh)', methodName: 'Vandenbergh', phase: '4 · mar/abr 2027', scripts: ['pz-sq1.js', 'sq1view.js', 'ev-sq1.js'],
     desc: 'El Square-1 con Vandenbergh para principiantes: forma de cubo, capas, permutación y paridad, con dibujos de cada caso, cronómetro con inspección y rondas de 5.' },
 ];
 const tpl = fs.readFileSync(path.join(__dirname, 'evento.html'), 'utf8');

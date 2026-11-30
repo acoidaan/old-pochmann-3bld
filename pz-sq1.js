@@ -209,6 +209,8 @@
         i += first === i ? 2 : 1;
       }
     }
+    // The pieces in their own group, so a viewer can turn the layer round its centre (the slice line stays).
+    body = `<g class="sq1-layer" data-face="${face}" style="transform-origin:${ox.toFixed(1)}px ${(k * 1.6).toFixed(1)}px">${body}</g>`;
     body += `<line x1="${P(15, 1.85).split(',')[0]}" y1="${P(15, 1.85).split(',')[1]}" x2="${P(195, 1.85).split(',')[0]}" y2="${P(195, 1.85).split(',')[1]}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>`;
     return body;
   }
