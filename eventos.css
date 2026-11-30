@@ -246,3 +246,22 @@ body.ev-focus { padding-bottom: 20px; }
 .ev-star-steps p { margin: 0 0 4px; }
 .ev-star-steps svg { width: min(100%, 260px); height: auto; }
 .ev-star-steps .m { font-family: var(--font-mono); }
+/* Square-1: the notation to play with (sq1view.js). */
+.sv { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.sv-h { margin: 0; font-size: 16px; }
+.sv-stage svg { width: min(100%, 420px); height: auto; display: block; }
+.sv-stage svg.sv-slash { animation: sv-flash .26s ease; }
+@keyframes sv-flash { 50% { opacity: .35; } }
+.sv-say { margin: 0; min-height: 3em; }
+.sv-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.sv-btns .m, .sv-mv { font-family: var(--font-mono); }
+.sv-from { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.sv-field input { width: 100%; font-family: var(--font-mono); }
+.sv-err { margin: 0; color: var(--accent); min-height: 0; }
+.sv-err:empty { display: none; }
+.sv-moves { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 14px; }
+.sv-mv { padding: 2px 6px; border-radius: 6px; color: var(--muted); }
+.sv-mv.done { color: var(--ink); }
+.sv-mv.now { background: var(--accent-soft); color: var(--ink); outline: 1px solid var(--accent); }
+@media (prefers-reduced-motion: reduce) { .sv-stage svg.sv-slash { animation: none; } }
+.sv-cap { margin: 0; }

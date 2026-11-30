@@ -141,6 +141,7 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
       // From the scramble to the star, and which of the beginner's star cases comes after: the edges between the
       // two corners left in the other layer, on the shorter side (as in «La forma de cubo»).
       toStar: Q.toStar,
+      notationView: (el) => window.Sq1View && window.Sq1View.mount(el, Q),
       starGap: (layer) => { const sh = Q.layerShape(layer); const k = sh.indexOf('c'); const r = sh.slice(k) + sh.slice(0, k); const j = r.indexOf('c', 2); return Math.min(j - 2, 12 - j - 2); },
     };
   })();
@@ -297,6 +298,7 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
     $('soloText').textContent = T.solo;
     $('holdNote').textContent = T.holdNote || '';
     $('notationBody').innerHTML = T.notation;
+    if (PZ.notationView) PZ.notationView($('notationBody'));
     $('steps').innerHTML = T.steps.map((s, i) => `<section class="panel ev-step" id="paso-${s.id}" aria-labelledby="h-${s.id}">
         <div class="panel-head"><h2 id="h-${s.id}">${i + 1}. ${esc(s.name)}</h2><button class="btn ev-known" type="button" data-known="${s.id}" aria-pressed="false">Ya me lo sé</button></div>
         <div class="ev-step-body">${s.html}</div>
