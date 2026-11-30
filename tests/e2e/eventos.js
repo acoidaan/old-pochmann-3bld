@@ -295,6 +295,9 @@ check('Square-1 · full EP: all 99 cases (10 for each layer, both fine left out)
 check('Square-1 · / (6,0) / (6,0) / (6,0) only turns the middle layer, from any case in cube shape (the full method fixes it at the end)',
   [...fcpC, ...fepC].every((c) => { const st = stS[c.id]; const t = Q.apply(st, '/ (6,0) / (6,0) / (6,0)'); return t.mid !== st.mid && t.top.every((x, k) => x.p === st.top[k].p && x.h === st.top[k].h) && t.bot.every((x, k) => x.p === st.bot[k].p && x.h === st.bot[k].h); }));
 
+// The notation's hint: (1,0) takes the top's front piece to the left (front-left slot), (0,1) the bottom's to the right.
+check('Square-1 · notation: with (1,0) the front of the top goes left, with (0,1) the front of the bottom goes right, as the texts say',
+  Q.turn(Q.solved(), 1, 0).top[6].p === Q.solved().top[5].p && Q.turn(Q.solved(), 0, 1).bot[4].p === Q.solved().bot[5].p && /delante de arriba se va a la <b>izquierda/.test(TS.notation));
 // To the star: from any scramble, the shortest way (at most 4 slashes) really ends in a star.
 const starRuns = Array.from({ length: 60 }, () => Q.apply(Q.solved(), Q.scramble())).map((st) => { const r = Q.toStar(st); let s2 = st; r.steps.forEach((m) => { s2 = Q.slash(Q.turn(s2, m.x, m.y)); }); return { n: r.steps.length, ok: Q.countCorners(r.at === 'top' ? s2.top : s2.bot) === 6 }; });
 check('Square-1 · to the star: from 60 scrambles, each way ends with 6 corners in one layer, in 4 slashes at most', starRuns.every((x) => x.ok && x.n <= 4), starRuns.map((x) => x.n).join(''));

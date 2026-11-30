@@ -8,8 +8,9 @@
   const deg = (n) => `${Math.abs(n) * 30}°`;
   function say(m) {
     if (m === '/') return '<b>/</b>: media vuelta de la mitad derecha del puzle. Lo de la derecha de arriba baja y lo de la derecha de abajo sube.';
-    const part = (n, w) => (n ? `${w} ${deg(n)} ${n > 0 ? 'en sentido horario' : 'en sentido antihorario'} (mirándola de frente)` : '');
-    const bits = [part(m.x, 'la de arriba'), part(m.y, 'la de abajo')].filter(Boolean);
+    // Which way the front piece goes, as you hold it: the check that catches a layer turned the wrong way.
+    const part = (n, w, top) => (n ? `${w} ${deg(n)} ${n > 0 ? 'en sentido horario' : 'en sentido antihorario'} mirándola de frente (lo de delante se va a la ${(n > 0) === top ? 'izquierda' : 'derecha'})` : '');
+    const bits = [part(m.x, 'la de arriba', true), part(m.y, 'la de abajo', false)].filter(Boolean);
     return `<b>(${m.x},${m.y})</b>: gira ${bits.join(' y ')}.`;
   }
   function mount(el, Q) {
