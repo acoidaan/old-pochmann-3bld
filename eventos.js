@@ -70,6 +70,7 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
         tokens: (alg) => String(alg).trim().split(/\s+/).filter(Boolean),
         scramble: () => (n === 2 ? P.two.scramble() : P.randomMoves(40)),
         draw: (st, kind, o = {}) => drawOf(kind)(n, st, { ...o, keep: keepOf(o.mask) }),
+        bands: (st, layer, o) => P.bands(n, st, layer, o), layerBars: (st, layer) => P.layerBars(n, st, layer),
         stepPic: 'iso',
         scrPic: (st, o) => P.net(n, st, o),
         from: (f) => { let st = held(); if (f.flip) st = M.flipEdge(st, ...f.flip); if (f.swap) st = M.swapEdges(st, ...f.swap); return st; },
@@ -256,9 +257,17 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
   const knownSteps = () => T.steps.filter((s) => D.isKnown(EV, s.id)).length;
   // Nets of a cube and the Square-1 are wide: their cards put the picture above the text, bigger.
   const wideOf = (s) => s.pic === 'sq1' || (s.pic === 'net' && !!PZ.cube);
+  // The 2×2's last step: a layer as seen from its four sides, with its bars framed and what they mean.
+  const BAR_SAYS = { 4: 'está bien', 1: 'dos de al lado cambiadas', 0: 'dos en diagonal cambiadas' };
+  function bandsHtml(st, layer, title) {
+    const n = PZ.layerBars(st, layer).filter((x) => x.bar).length;
+    const what = `${n} ${n === 1 ? 'barra' : 'barras'}: ${BAR_SAYS[n] || 'mira otra vez'}`;
+    return `<div class="ev-band"><p class="ev-band-h"><b>${esc(title)}</b> · ${esc(what)}</p>${PZ.bands(st, layer, { label: `${title}, vista por los lados: ${what}` })}</div>`;
+  }
   function caseCard(c, s) {
     return `<article class="ev-case${wideOf(s) ? ' ev-case-wide' : ''}" data-case="${esc(c.id)}">
       <div class="ev-case-pic">${PZ.draw(caseState(c), s.pic, { label: `${c.name}: el caso`, mask: c.mask || s.mask })}</div>
+      ${s.bands && PZ.bands ? `<div class="ev-bands">${bandsHtml(caseState(c), 'U', 'Arriba')}${bandsHtml(caseState(c), 'D', 'Abajo')}</div>` : ''}
       <div class="ev-case-text">
         <h3>${esc(c.name)}</h3>
         ${c.how ? `<p class="ev-case-how">${esc(c.how)}</p>` : ''}
@@ -302,6 +311,7 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
     $('steps').innerHTML = T.steps.map((s, i) => `<section class="panel ev-step" id="paso-${s.id}" aria-labelledby="h-${s.id}">
         <div class="panel-head"><h2 id="h-${s.id}">${i + 1}. ${esc(s.name)}</h2><button class="btn ev-known" type="button" data-known="${s.id}" aria-pressed="false">Ya me lo sé</button></div>
         <div class="ev-step-body">${s.html}</div>
+        ${s.bandsDemo && PZ.bands ? `<div class="ev-bands ev-bands-demo">${s.bandsDemo.map((d) => { const x = caseById(d.id); return x ? bandsHtml(caseState(x.c), d.layer, d.title) : ''; }).join('')}</div>${s.after ? `<div class="ev-step-body">${s.after}</div>` : ''}` : ''}
         ${s.set ? casesHtml(s.set) : ''}
         ${s.tip ? `<p class="ev-tip"><b>Consejo:</b> ${s.tip}</p>` : ''}
       </section>`).join('');

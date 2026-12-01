@@ -420,7 +420,37 @@
     return `<svg class="pz-iso" viewBox="-2 -2 ${(W + 4).toFixed(1)} ${(H + 4).toFixed(1)}" width="${opts.width || Math.round(W)}"${label}>${body}</svg>`;
   }
 
-  const api = { make, invert, two, randomMoves, net, top, iso, ORDER, COLOR_NAME };
+  // One layer seen from its four sides (as you look round the cube): front, right, back and left, each with that
+  // layer's row of stickers (the top row for the top layer, the bottom row for the bottom one). A «bar» is a side
+  // whose stickers are all the same colour: on the 2×2's last step, 4 bars is a layer done, 1 is two corners
+  // side by side to swap and 0 two corners in diagonal.
+  const SIDES = [['F', 'Delante'], ['R', 'Derecha'], ['B', 'Detrás'], ['L', 'Izquierda']];
+  function layerBars(n, state, layer) {
+    const M = make(n);
+    const row = layer === 'D' ? n - 1 : 0;
+    return SIDES.map(([f, name]) => {
+      const colors = Array.from({ length: n }, (_, k) => M.colorOf(state[ORDER.indexOf(f) * M.N + row * n + k]));
+      return { face: f, name, colors, bar: colors.every((c) => c === colors[0]) };
+    });
+  }
+  function bands(n, state, layer, opts = {}) {
+    const sides = layerBars(n, state, layer);
+    const s = opts.cell || 22;
+    const g = 3;
+    const gap = 14;
+    const w = n * s + (n - 1) * g;
+    let body = '';
+    sides.forEach((side, i) => {
+      const x0 = i * (w + gap) + 4;
+      side.colors.forEach((c, k) => { body += `<rect x="${x0 + k * (s + g)}" y="4" width="${s}" height="${s}" rx="3" fill="${fillOf(c)}"/>`; });
+      if (side.bar) body += `<rect x="${x0 - 3}" y="1" width="${w + 6}" height="${s + 6}" rx="6" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+      body += `<text x="${x0 + w / 2}" y="${s + 22}" text-anchor="middle" font-size="11" fill="var(--muted)">${side.name}</text>`;
+    });
+    const W = 4 * w + 3 * gap + 8;
+    const label = opts.label ? ` role="img" aria-label="${opts.label}"` : ' aria-hidden="true"';
+    return `<svg class="pz-bands" viewBox="0 0 ${W} ${s + 28}" width="${opts.width || W}"${label}>${body}</svg>`;
+  }
+  const api = { make, invert, two, randomMoves, net, top, iso, bands, layerBars, ORDER, COLOR_NAME };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PzCube = api;
 })(typeof window !== 'undefined' ? window : globalThis);

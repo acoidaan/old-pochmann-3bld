@@ -86,6 +86,16 @@ check('2×2 · PBL: both layers oriented, the bars up and down that its name say
     && (c.alts || []).every((a) => alignedSolved(M2.apply(st2[c.id], a)))),
   pbls.map((c) => `${c.id} ${bars(st2[c.id], 0)}/${bars(st2[c.id], 1)}`).join(', '));
 
+// The PBL recognition: the bars of each layer seen from its sides, as each case's name says (4 done, 1 side by
+// side, 0 diagonal), and the step's three examples are 4, 1 and 0 bars.
+const barsOf = (st, layer) => P.layerBars(2, st, layer).filter((x) => x.bar).length;
+const wantBars2 = { 'bar-bar': [1, 1], 'bar-diag': [1, 0], 'diag-diag': [0, 0], 'bar-ok': [1, 4], 'diag-ok': [0, 4] };
+const pblStep = C['222'].steps.find((x) => x.id === 'pbl');
+check('2×2 · PBL: each case\'s bars seen from the sides (top, bottom) are what its name says, and the step shows 4, 1 and 0 bars',
+  C['222'].sets.pbl.bands && Object.entries(wantBars2).every(([id, [u, d]]) => barsOf(st2[id], 'U') === u && barsOf(st2[id], 'D') === d)
+  && JSON.stringify(pblStep.bandsDemo.map((x) => barsOf(st2[x.id], x.layer))) === '[4,1,0]',
+  Object.keys(wantBars2).map((id) => `${id}:${barsOf(st2[id], 'U')}/${barsOf(st2[id], 'D')}`).join(' '));
+
 // ---- 4×4: Yau ----
 const M4 = P.make(4);
 const held4 = M4.apply(M4.solved(), 'z2');
@@ -347,7 +357,9 @@ check('Square-1 scrambles: 12 slashes, every one possible', scrS.every((s) => s.
   check('the section menu: plan, the three 3×3 sections and the four new events, in their groups, this one marked', menu.links.length === 8 && menu.groups === 2 && menu.here && menu.here.sx === '222', JSON.stringify(menu));
   const pageStates = await p.evaluate(() => Object.fromEntries(Object.values(window.EvPage.T.sets).flatMap((s) => s.cases).map((c) => [c.id, window.EvPage.caseState(c)])));
   check('the page draws the same states as the model (every 2×2 case)', Object.keys(st2).every((id) => JSON.stringify(pageStates[id]) === JSON.stringify(st2[id])));
-  const pics = await p.evaluate(() => ({ cards: document.querySelectorAll('.ev-case').length, svgs: document.querySelectorAll('.ev-case svg').length, ollFills: [...new Set([...document.querySelectorAll('[data-case="sune"] svg rect')].map((r) => r.getAttribute('fill')))], caraFills: [...new Set([...document.querySelectorAll('[data-case="cara-r"] svg polygon')].map((r) => r.getAttribute('fill')))], pblFills: new Set([...document.querySelectorAll('[data-case="bar-bar"] svg rect')].map((r) => r.getAttribute('fill'))).size }));
+  const pics = await p.evaluate(() => ({ cards: document.querySelectorAll('.ev-case').length, svgs: document.querySelectorAll('.ev-case .ev-case-pic svg').length, ollFills: [...new Set([...document.querySelectorAll('[data-case="sune"] svg rect')].map((r) => r.getAttribute('fill')))], caraFills: [...new Set([...document.querySelectorAll('[data-case="cara-r"] svg polygon')].map((r) => r.getAttribute('fill')))], pblFills: new Set([...document.querySelectorAll('[data-case="bar-bar"] .ev-case-pic svg rect')].map((r) => r.getAttribute('fill'))).size }));
+  const bandsOnPage = await p.evaluate(() => ({ demo: document.querySelectorAll('#paso-pbl .ev-bands-demo .pz-bands').length, cards: document.querySelectorAll('[data-case="bar-diag"] .pz-bands').length, txt: document.querySelector('[data-case="bar-diag"] .ev-bands').textContent }));
+  check('2×2 page: the PBL step shows its three examples and each PBL case its two layers from the sides, with what the bars mean', bandsOnPage.demo === 3 && bandsOnPage.cards === 2 && /Arriba · 1 barra: dos de al lado/.test(bandsOnPage.txt) && /Abajo · 0 barras: dos en diagonal/.test(bandsOnPage.txt), JSON.stringify(bandsOnPage));
   check('every case with its picture; the OLL only in yellow and grey, the white of the face alone, the PBL in its colours',
     pics.cards === 15 && pics.svgs === 15 && pics.ollFills.every((f) => f === 'var(--st-D)' || f.startsWith('var(--fr-blank')) && pics.ollFills.length === 2 && pics.caraFills.every((f) => f === 'var(--st-U)' || f.startsWith('var(--fr-blank')) && pics.pblFills >= 5, JSON.stringify(pics));
   await p.click('[data-known="oll"]');

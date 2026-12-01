@@ -265,3 +265,8 @@ body.ev-focus { padding-bottom: 20px; }
 .sv-mv.now { background: var(--accent-soft); color: var(--ink); outline: 1px solid var(--accent); }
 @media (prefers-reduced-motion: reduce) { .sv-stage svg.sv-slash { animation: none; } }
 .sv-cap { margin: 0; }
+/* 2×2, last step: each layer seen from its sides, its bars framed. */
+.ev-bands { display: grid; gap: 8px; margin: 8px 0; }
+.ev-bands-demo { margin: 4px 0 12px; }
+.ev-band-h { margin: 0 0 2px; font-size: 14px; }
+.pz-bands { width: min(100%, 280px); height: auto; display: block; }
