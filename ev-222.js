@@ -25,8 +25,10 @@
       },
       {
         id: 'pbl', name: 'Colocar las dos capas (PBL)', short: 'PBL',
-        html: '<p>Con arriba todo amarillo y abajo todo blanco, coloca <b>las dos capas a la vez</b>. Mira cada capa por los lados. Si en un lado hay dos colores iguales juntos (una <b>barra</b>), en esa capa hay que cambiar dos piezas de al lado. Si no hay ninguna barra, hay que cambiar dos en diagonal. Si los cuatro lados tienen barra, esa capa ya está.</p><p>Gira U y D para dejar las barras donde dice el dibujo y haz el algoritmo. Al final, alinea las capas.</p>',
+        html: '<p>Ya tienes arriba todo amarillo y abajo todo blanco. Ahora mira cada capa <b>por los lados</b>: en cada lado de una capa se ven dos pegatinas.</p><p>Si las dos son del <b>mismo color</b>, ese lado tiene una <b>barra</b> (en los dibujos, con un marco). Gira la capa de arriba con U y cuenta en cuántos lados hay barra. Solo hay tres posibilidades:</p>',
         tip: 'Si solo está mal la capa de abajo, dale la vuelta al cubo (z2) y haz el caso de «solo arriba». Si arriba hay diagonal y abajo barra, también: z2 y queda «barra arriba, diagonal abajo».',
+        bandsDemo: [{ id: 'diag-ok', layer: 'D', title: 'En los 4 lados' }, { id: 'bar-ok', layer: 'U', title: 'En 1 lado' }, { id: 'diag-ok', layer: 'U', title: 'En ninguno' }],
+        after: '<p>Haz lo mismo con la de abajo, mirando la fila de abajo de los lados (gírala con D). Con lo que tengas en cada capa, busca tu caso: debajo de cada dibujo están las barras de arriba y de abajo de ese caso. Gira U y D para dejar las barras donde dice, haz el algoritmo y, al final, alinea las capas.</p>',
         set: 'pbl',
       },
     ],
@@ -52,6 +54,7 @@
         ],
       },
       pbl: {
+        bands: true,
         name: 'PBL', pic: 'net',
         cases: [
           { id: 'bar-bar', name: 'Barra arriba y barra abajo', how: 'Una barra en cada capa: ponlas las dos delante.', alg: "R2 U' B2 U2 R2 U' R2" },
