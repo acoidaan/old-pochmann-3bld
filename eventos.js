@@ -761,10 +761,10 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
         <div class="ev-train-text">
           ${tr.shown ? `<h3>${esc(c.name)}</h3>${c.how ? `<p class="ev-case-how">${esc(c.how)}</p>` : ''}<p class="ev-case-alg fr-alg-big">${solution}</p>${setupHtml}
             <p class="hint">¿Te ha salido sin mirar?</p>
-            <div class="actions"><button class="btn primary" type="button" id="trOk">Me ha salido</button><button class="btn" type="button" id="trKo">He fallado</button><button class="btn" type="button" data-try="${esc(c.id)}">Pruébalo</button></div>`
+            <div class="actions"><button class="btn primary" type="button" id="trOk">Me ha salido <span class="ev-key" aria-hidden="true">Espacio</span></button><button class="btn" type="button" id="trKo">He fallado <span class="ev-key" aria-hidden="true">X</span></button><button class="btn" type="button" data-try="${esc(c.id)}">Pruébalo</button></div>`
           : `<p class="fr-note">¿Qué caso es? Ponlo en tu puzle y hazlo.</p>${setupHtml}
             <p class="hint">Seguidas bien: ${st.streak || 0} de ${DONE}${(st.streak || 0) >= DONE ? ' · ya te lo sabes' : ''}.</p>
-            <div class="actions"><button class="btn primary" type="button" id="trShow">Ver la solución</button><button class="btn" type="button" id="trSkip">Otro</button></div>`}
+            <div class="actions"><button class="btn primary" type="button" id="trShow">Ver la solución <span class="ev-key" aria-hidden="true">Espacio</span></button><button class="btn" type="button" id="trSkip">Otro</button></div>`}
         </div>
       </div>`;
     const bind = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
@@ -790,6 +790,21 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
       s.cases.map((c) => { const k = Math.min(DONE, (stats[c.id] || {}).streak || 0); return `<li class="${k >= DONE ? 'done' : ''}"><span>${esc(c.name)}</span><span class="fr-dots" role="img" aria-label="${k} de ${DONE} seguidas bien">${[0, 1, 2].map((i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('')}</span></li>`; }).join('')}</ul>`;
   }
   onView('entrenar', () => { renderTrainSets(); renderTrain(); });
+  // From the keyboard: Space shows the solution and then says «Me ha salido»; X says «He fallado» (also before
+  // looking). The keyup of Space is swallowed too, or a focused button would take it as a second click.
+  const trainKey = (ev) => view === 'entrenar' && !typing(ev.target) && $('trySheet').hidden && !ev.ctrlKey && !ev.metaKey && !ev.altKey && trSets.length;
+  document.addEventListener('keydown', (ev) => {
+    if (!trainKey(ev)) return;
+    if (ev.key === ' ') {
+      ev.preventDefault();
+      if (ev.repeat) return;
+      if (!tr.shown) { tr.shown = true; renderTrain(); } else answer(true);
+    } else if (ev.key === 'x' || ev.key === 'X') {
+      ev.preventDefault();
+      if (!ev.repeat) answer(false);
+    }
+  });
+  document.addEventListener('keyup', (ev) => { if (ev.key === ' ' && trainKey(ev)) ev.preventDefault(); });
 
   // ================= Progreso =================
   function goalsHtml() {
