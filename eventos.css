@@ -270,6 +270,7 @@ body.ev-focus { padding-bottom: 20px; }
 .ev-bands-demo { margin: 4px 0 12px; }
 .ev-band-h { margin: 0 0 2px; font-size: 14px; }
 .pz-bands { width: min(100%, 280px); height: auto; display: block; }
-/* Keyboard shortcuts on the trainer's buttons; not on touch screens, where there is no keyboard. */
-.ev-key { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid currentColor; border-radius: 4px; font-size: 11px; line-height: 16px; opacity: .7; font-family: var(--font-mono); }
-@media (hover: none) and (pointer: coarse) { .ev-key { display: none; } }
+/* The trainer's keyboard shortcuts, under its buttons; not on touch screens, where there is no keyboard. */
+.ev-keys { margin: 8px 0 0; }
+.ev-keys kbd { display: inline-block; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; font: 12px/18px var(--font-mono); color: var(--ink); background: var(--raise); }
+@media (hover: none) and (pointer: coarse) { .ev-keys { display: none; } }

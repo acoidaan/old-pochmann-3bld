@@ -761,10 +761,12 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
         <div class="ev-train-text">
           ${tr.shown ? `<h3>${esc(c.name)}</h3>${c.how ? `<p class="ev-case-how">${esc(c.how)}</p>` : ''}<p class="ev-case-alg fr-alg-big">${solution}</p>${setupHtml}
             <p class="hint">¿Te ha salido sin mirar?</p>
-            <div class="actions"><button class="btn primary" type="button" id="trOk">Me ha salido <span class="ev-key" aria-hidden="true">Espacio</span></button><button class="btn" type="button" id="trKo">He fallado <span class="ev-key" aria-hidden="true">X</span></button><button class="btn" type="button" data-try="${esc(c.id)}">Pruébalo</button></div>`
+            <div class="actions"><button class="btn primary" type="button" id="trOk">Me ha salido</button><button class="btn" type="button" id="trKo">He fallado</button><button class="btn" type="button" data-try="${esc(c.id)}">Pruébalo</button></div>
+            <p class="hint ev-keys">Con el teclado: <kbd>Espacio</kbd> me ha salido · <kbd>X</kbd> he fallado</p>`
           : `<p class="fr-note">¿Qué caso es? Ponlo en tu puzle y hazlo.</p>${setupHtml}
             <p class="hint">Seguidas bien: ${st.streak || 0} de ${DONE}${(st.streak || 0) >= DONE ? ' · ya te lo sabes' : ''}.</p>
-            <div class="actions"><button class="btn primary" type="button" id="trShow">Ver la solución <span class="ev-key" aria-hidden="true">Espacio</span></button><button class="btn" type="button" id="trSkip">Otro</button></div>`}
+            <div class="actions"><button class="btn primary" type="button" id="trShow">Ver la solución</button><button class="btn" type="button" id="trSkip">Otro</button></div>
+            <p class="hint ev-keys">Con el teclado: <kbd>Espacio</kbd> ver la solución · <kbd>X</kbd> he fallado</p>`}
         </div>
       </div>`;
     const bind = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
