@@ -452,6 +452,21 @@ check('Square-1 scrambles: 12 slashes, every one possible', scrS.every((s) => s.
   await p.click('#trOk');
   const tr = await p.evaluate((i) => window.EvData.train('222')[i], id);
   check('trainer: a PBL case, its solution on demand, «Me ha salido» counts it', T2.sets.pbl.cases.some((c) => c.id === id) && alg.replace(/\s+/g, ' ').includes(T2.sets.pbl.cases.find((c) => c.id === id).alg.split(' ')[0]) && tr && tr.streak === 1, `${id} ${JSON.stringify(tr)}`);
+  // From the keyboard: Space shows the solution, Space again counts it right; X counts the next one wrong, even
+  // with a button focused (no double click).
+  const id2 = await p.evaluate(() => window.EvPage.state().train);
+  await p.focus('#trShow');
+  await p.keyboard.press(' ');
+  const shownByKey = await p.evaluate(() => !!document.getElementById('trOk'));
+  const before2 = await p.evaluate((i) => (window.EvData.train('222')[i] || {}).streak || 0, id2);
+  await p.keyboard.press(' ');
+  const after2 = await p.evaluate((i) => (window.EvData.train('222')[i] || {}).streak || 0, id2);
+  const id3 = await p.evaluate(() => window.EvPage.state().train);
+  const shown3 = await p.evaluate(() => !!document.getElementById('trShow'));
+  await p.keyboard.press('x');
+  const t3 = await p.evaluate((i) => window.EvData.train('222')[i], id3);
+  check('trainer from the keyboard: Space shows the solution and then counts «Me ha salido» once; X counts «He fallado»',
+    shownByKey && after2 === before2 + 1 && shown3 && t3 && t3.streak === 0, JSON.stringify({ shownByKey, before2, after2, shown3, t3 }));
   // Setups that do not give the case away: from solved, the setup leaves the drawn state, the shown solution
   // (AUF before, the algorithm, what comes after) solves it, and the setup is not the algorithm backwards.
   const setupCheck = (pg) => pg.evaluate(() => {
