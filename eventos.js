@@ -533,6 +533,33 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
     $('clockTime').textContent = timer.last ? D.fmtRes(timer.last) : D.fmt(0);
     setPhase(timer.last ? 'done' : 'idle');
   }
+  // The last solve's penalty, right under the clock (also in focus mode): OK, +2 or DNF, with keys 0, 2 and D.
+  function renderLastPen() {
+    const r = timer.last;
+    const box = $('lastPen');
+    box.hidden = !r || !times.includes(r) || !['idle', 'done'].includes(timer.phase);
+    if (box.hidden) return;
+    box.querySelectorAll('[data-lp]').forEach((b) => b.setAttribute('aria-pressed', String(String(r.pen) === b.dataset.lp)));
+  }
+  function setLastPen(p) {
+    const r = timer.last;
+    if (!r || !times.includes(r)) return;
+    r.pen = p;
+    r.ed = Date.now();
+    D.setTimes(EV, times);
+    D.changed();
+    if (timer.phase === 'done') $('clockTime').textContent = D.fmtRes(r);
+    renderStats();
+    renderRound();
+    renderPhase();
+    renderLastPen();
+  }
+  $('lastPen').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-lp]');
+    if (!b) return;
+    setLastPen(b.dataset.lp === 'dnf' ? 'dnf' : Number(b.dataset.lp));
+    b.blur(); // so Space starts the next solve instead of pressing the button again
+  });
   function renderClock() {
     const p = timer.phase;
     $('clock').dataset.phase = ['inspect', 'ihold'].includes(p) ? 'inspect' : p === 'iready' ? 'ready' : p;
@@ -546,6 +573,7 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
     else if (p === 'inspect') sub = 'Mantén pulsado y suelta para empezar a resolver';
     else if (p === 'run') sub = 'Pulsa para parar';
     $('clockSplit').textContent = sub;
+    renderLastPen();
     if (p === 'idle' && !timer.last) $('clockTime').textContent = D.fmt(0);
   }
   function press() {
@@ -580,6 +608,10 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
     }
     if (timer.phase === 'run' && !ev.repeat && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); stopRun(); return; }
     if ((ev.key === 'f' || ev.key === 'F') && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ['idle', 'done'].includes(timer.phase)) { ev.preventDefault(); setFocus(!document.body.classList.contains('ev-focus')); return; }
+    if (['idle', 'done'].includes(timer.phase) && timer.last && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      const k = { 0: 0, 2: 2, d: 'dnf', D: 'dnf' }[ev.key];
+      if (k !== undefined) { ev.preventDefault(); setLastPen(k); return; }
+    }
     if (ev.key !== ' ') return;
     ev.preventDefault();
     if (ev.repeat) return;
@@ -701,6 +733,7 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
     D.setTimes(EV, times);
     renderStats();
     renderRound();
+    renderLastPen();
     D.changed();
   });
   $('histMore').addEventListener('click', () => { histShown += 50; renderHistory(); });

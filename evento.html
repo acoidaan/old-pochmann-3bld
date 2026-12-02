@@ -111,6 +111,13 @@
           <span class="clock-time" id="clockTime">0.00</span>
           <span class="clock-split" id="clockSplit">Mantén pulsado y suelta para empezar</span>
         </button>
+        <div class="ev-lastpen" id="lastPen" role="group" aria-label="Penalización del último tiempo" hidden>
+          <span class="field-title">Este tiempo</span>
+          <button class="btn" type="button" data-lp="0" aria-keyshortcuts="0">Bien</button>
+          <button class="btn" type="button" data-lp="2" aria-keyshortcuts="2">+2</button>
+          <button class="btn" type="button" data-lp="dnf" aria-keyshortcuts="d">DNF</button>
+          <span class="hint ev-keys">teclas <kbd>0</kbd> <kbd>2</kbd> <kbd>D</kbd></span>
+        </div>
         <section class="ev-cheat" id="cheat" aria-label="Los algoritmos, mirando el tutorial" hidden></section>
         <div class="stats" id="stats"></div>
         <div class="history" id="history"></div>
