@@ -274,3 +274,8 @@ body.ev-focus { padding-bottom: 20px; }
 .ev-keys { margin: 8px 0 0; }
 .ev-keys kbd { display: inline-block; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; font: 12px/18px var(--font-mono); color: var(--ink); background: var(--raise); }
 @media (hover: none) and (pointer: coarse) { .ev-keys { display: none; } }
+/* The last solve's penalty, under the clock. */
+.ev-lastpen { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 0; }
+.ev-lastpen .field-title { margin: 0; }
+.ev-lastpen .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+.ev-lastpen .ev-keys { margin: 0; }

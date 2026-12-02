@@ -382,6 +382,16 @@ check('Square-1 scrambles: 12 slashes, every one possible', scrS.every((s) => s.
   await solve(p);
   let t = await lastTime(p);
   check('timer without inspection: hold, ready, go, stop; the time saved with its scramble', t && t.t > 0 && !t.pen && !t.ins && t.scr && (await p.locator('#history tbody tr').count()) === 1);
+  // The last solve's penalty under the clock: keys 2, D and 0, and its buttons; then Space still starts.
+  const lpShown = await p.evaluate(() => !document.getElementById('lastPen').hidden);
+  await p.keyboard.press('2');
+  const lp2 = { pen: (await lastTime(p)).pen, clock: await p.textContent('#clockTime') };
+  await p.keyboard.press('d');
+  const lpD = { pen: (await lastTime(p)).pen, clock: await p.textContent('#clockTime'), pressed: await p.getAttribute('[data-lp="dnf"]', 'aria-pressed') };
+  await p.click('[data-lp="0"]');
+  const lp0 = { pen: (await lastTime(p)).pen, focus: await p.evaluate(() => document.activeElement && document.activeElement.dataset.lp) };
+  check('under the clock, the last time\'s penalty: 2 gives +2, D a DNF, «Bien» takes it off (and drops the focus, so Space still starts)',
+    lpShown && lp2.pen === 2 && /\+$/.test(lp2.clock) && lpD.pen === 'dnf' && /DNF/.test(lpD.clock) && lpD.pressed === 'true' && lp0.pen === 0 && lp0.focus === undefined, JSON.stringify({ lp2, lpD, lp0 }));
   await p.check('#optInspect');
   await p.keyboard.press(' ');
   check('with inspection, Space starts the 15 s', (await phase(p)) === 'inspect');
