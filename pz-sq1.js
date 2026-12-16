@@ -162,6 +162,54 @@
     return { steps: r.steps, align };
   }
 
+  // ================= Shapes drawn by hand =================
+  // A state with these two layer shapes, each a list of its pieces ('c' corner, 'e' edge) clockwise as seen
+  // from its own face (the bottom from below), from wherever: only the shape means anything, so any corner and
+  // any edge do. Null if a layer doesn't take its 12 slots, or there aren't 8 corners and 8 edges.
+  function fromShapes(topSeq, botSeq) {
+    const slots = (seq) => seq.reduce((a, k) => a + (k === 'c' ? 2 : 1), 0);
+    const all = [...topSeq, ...botSeq];
+    if (slots(topSeq) !== 12 || slots(botSeq) !== 12 || all.filter((k) => k === 'c').length !== 8) return null;
+    const corners = PIECES.map((x, p) => p).filter((p) => PIECES[p].kind === 'c');
+    const edges = PIECES.map((x, p) => p).filter((p) => PIECES[p].kind === 'e');
+    const fill = (seq) => seq.flatMap((k) => { if (k === 'e') return [{ p: edges.shift(), h: 0 }]; const p = corners.shift(); return [{ p, h: 0 }, { p, h: 1 }]; });
+    // The bottom, clockwise from below, is anticlockwise in its slots (counted from above).
+    return { top: fill(topSeq), bot: fill(botSeq.slice().reverse()), mid: 0 };
+  }
+  // Turned over about the slice line: the top becomes the bottom and the other way round (slot k to 11 - k).
+  function flip(s) {
+    const o = { top: [], bot: [], mid: s.mid };
+    for (let k = 0; k < 12; k++) { o.top[mod(11 - k)] = s.bot[k]; o.bot[mod(11 - k)] = s.top[k]; }
+    return o;
+  }
+  // The turn (x, y) that gives a the shape of b, layer by layer; null if no turn does.
+  function shapeTurn(a, b) {
+    const top = layerShape(b.top);
+    const bot = layerShape(b.bot);
+    const x = ORD.find((k) => layerShape(turn(a, k, 0).top) === top);
+    const y = ORD.find((k) => layerShape(turn(a, 0, k).bot) === bot);
+    return x == null || y == null ? null : { x, y };
+  }
+  // One layer as drawn by hand, seen from its own face: its pieces clockwise from the top of the picture (a
+  // corner takes two slots, an edge one), the slots still free in outline.
+  function shapePic(seq, opts = {}) {
+    const k = opts.scale || 30;
+    const c = k * 1.6;
+    const P = (deg, r) => { const a = (deg * Math.PI) / 180; return `${(c + Math.sin(a) * r * k).toFixed(1)},${(c - Math.cos(a) * r * k).toFixed(1)}`; };
+    const r = 1 / Math.cos(Math.PI / 12);
+    let body = '';
+    let slot = 0;
+    seq.forEach((x) => {
+      const a0 = 15 + 30 * slot;
+      if (x === 'c') body += `<polygon class="sq1-c" points="${P(0, 0)} ${P(a0, r)} ${P(a0 + 30, Math.SQRT2)} ${P(a0 + 60, r)}"/>`;
+      else body += `<polygon class="sq1-e" points="${P(0, 0)} ${P(a0, r)} ${P(a0 + 30, r)}"/>`;
+      slot += x === 'c' ? 2 : 1;
+    });
+    for (let s = slot; s < 12; s++) body += `<polygon class="sq1-free" points="${P(0, 0)} ${P(15 + 30 * s, r)} ${P(45 + 30 * s, r)}"/>`;
+    const label = opts.label ? ` role="img" aria-label="${opts.label}"` : ' aria-hidden="true"';
+    return `<svg class="sq1-shape" viewBox="0 0 ${(c * 2).toFixed(0)} ${(c * 2).toFixed(0)}"${label}>${body}</svg>`;
+  }
+
   // ================= Random-move scrambles =================
   // Each step: turn both layers by a random amount (not both zero) so that the slice can go through, then /.
   function scramble(rand = Math.random, slashes = 12) {
@@ -243,7 +291,7 @@
     return `<svg class="pz-sq1" viewBox="0 0 ${(W * 2).toFixed(0)} ${Ht.toFixed(0)}" width="${opts.width || Math.round(W * 2)}"${label}>${body}</svg>`;
   }
 
-  const api = { parse, write, apply, invert, turn, slash, solved, clone, isSolved, solvedUpTo, sliceable, cubeShape, isSquare, layerShape, countCorners, toStar, toCube, scramble, draw, PIECES, NAMES, TOP0, BOT0 };
+  const api = { parse, write, apply, invert, turn, slash, solved, clone, isSolved, solvedUpTo, sliceable, cubeShape, isSquare, layerShape, countCorners, toStar, toCube, fromShapes, flip, shapeTurn, shapePic, scramble, draw, PIECES, NAMES, TOP0, BOT0 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PzSq1 = api;
 })(typeof window !== 'undefined' ? window : globalThis);

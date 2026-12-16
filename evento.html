@@ -94,11 +94,35 @@
           <p class="fr-scr" id="scr" aria-live="polite"></p>
           <details class="ev-scrpic" id="scrPicBox"><summary>Cómo queda tras mezclar</summary><div id="scrPic"></div></details>
           <details class="ev-scrpic ev-star" id="starBox" hidden><summary>Cómo llegar a la forma de cubo</summary>
-            <div class="sv-from" role="group" aria-label="Hasta dónde">
-              <label><input type="radio" name="shapeGoal" value="cube" checked> Hasta la forma de cubo, directo</label>
-              <label><input type="radio" name="shapeGoal" value="star"> Hasta la estrella (principiante)</label>
+            <div class="sv-from" role="group" aria-label="Desde dónde">
+              <label><input type="radio" name="shapeFrom" value="scr" checked> Con la mezcla</label>
+              <label><input type="radio" name="shapeFrom" value="draw"> Dibujando cómo tengo las capas</label>
             </div>
-            <label class="field sv-field"><span class="field-title">Otra mezcla (si la dejas vacía, la de arriba)</span><input type="text" id="shapeScr" autocomplete="off" spellcheck="false" placeholder="(1,0) / (-1,2) / …"></label>
+            <div id="shapeByScr">
+              <div class="sv-from" role="group" aria-label="Hasta dónde">
+                <label><input type="radio" name="shapeGoal" value="cube" checked> Hasta la forma de cubo, directo</label>
+                <label><input type="radio" name="shapeGoal" value="star"> Hasta la estrella (principiante)</label>
+              </div>
+              <label class="field sv-field"><span class="field-title">Otra mezcla (si la dejas vacía, la de arriba)</span><input type="text" id="shapeScr" autocomplete="off" spellcheck="false" placeholder="(1,0) / (-1,2) / …"></label>
+            </div>
+            <div id="shapeByDraw" hidden>
+              <p class="hint">Recorre cada capa en el sentido de las agujas del reloj, mirándola de frente (la de abajo, desde abajo), y empieza por donde quieras: cada esquina ocupa dos huecos y cada arista, uno. Te digo cuál de los casos de la forma de cubo es.</p>
+              <div class="sq1-draw">
+                <div class="sq1-draw-layer">
+                  <span class="field-title">Arriba</span>
+                  <div class="sq1-draw-pic" id="drawPicTop"></div>
+                  <p class="hint" id="drawCountTop" aria-live="polite"></p>
+                  <div class="actions"><button class="btn" type="button" data-sq1-add="c" data-layer="top">+ Esquina</button><button class="btn" type="button" data-sq1-add="e" data-layer="top">+ Arista</button><button class="btn" type="button" data-sq1-undo="top" aria-label="Quitar la última pieza de arriba">Quitar</button></div>
+                </div>
+                <div class="sq1-draw-layer">
+                  <span class="field-title">Abajo</span>
+                  <div class="sq1-draw-pic" id="drawPicBot"></div>
+                  <p class="hint" id="drawCountBot" aria-live="polite"></p>
+                  <div class="actions"><button class="btn" type="button" data-sq1-add="c" data-layer="bot">+ Esquina</button><button class="btn" type="button" data-sq1-add="e" data-layer="bot">+ Arista</button><button class="btn" type="button" data-sq1-undo="bot" aria-label="Quitar la última pieza de abajo">Quitar</button></div>
+                </div>
+              </div>
+              <button class="btn" type="button" id="drawClear">Empezar de nuevo</button>
+            </div>
             <div id="starSteps"></div></details>
         </div>
         <div class="ev-opts">

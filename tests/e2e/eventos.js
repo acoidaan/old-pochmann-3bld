@@ -255,6 +255,27 @@ check('Square-1 · full cube shape: 89 cases, every pair of layer shapes but the
   fshape.length === 89 && new Set(shapeKeys).size === 89 && !shapeKeys.includes(`${rotS(SQUARE)}|${rotS(SQUARE)}`)
   && fshape.every((c) => { const st = stS[c.id]; const t = Q.countCorners(st.top); const b = Q.countCorners(st.bot); const end = Q.apply(st, c.alg); return t >= b && c.group.startsWith(`${t} esquinas arriba y ${b} abajo`) && cube(end) && !cube(st); }),
   `${fshape.length} ${new Set(shapeKeys).size}`);
+// Drawn by hand (Cronómetro → «Cómo llegar a la forma de cubo» → Dibujando): each layer's pieces clockwise as seen
+// from its face (the bottom from below), from any piece. Each case is named as itself, also turned over.
+const drawOf = (st, r) => {
+  const seq = (sh) => [...sh].filter((x) => x !== 'd');
+  const at = (a, k) => a.slice(k % a.length).concat(a.slice(0, k % a.length));
+  return [at(seq(Q.layerShape(st.top)), r), at(seq(Q.layerShape(st.bot)).reverse(), r + 1)];
+};
+const named = (top, bot) => {
+  const st = Q.fromShapes(top, bot);
+  if (!st) return null;
+  for (const [i, s2] of [st, Q.flip(st)].entries()) { const c = fshape.find((x) => Q.shapeTurn(s2, stS[x.id])); if (c) return { id: c.id, flipped: i === 1 }; }
+  return null;
+};
+const drawnBad = fshape.filter((c, i) => {
+  const a = named(...drawOf(stS[c.id], i));
+  const b = named(...drawOf(Q.flip(stS[c.id]), i + 3));
+  return !(a && a.id === c.id && !a.flipped && b && b.id === c.id && (b.flipped || Q.countCorners(stS[c.id].top) === 4));
+});
+check('Square-1 · drawing the two layers: every cube-shape case drawn from any piece is named as itself, and turned over it says so; a drawing without 8 corners is none',
+  !drawnBad.length && Q.fromShapes(['c', 'c', 'c', 'c', 'c', 'c'], ['c', 'c', 'c', 'c', 'c', 'c']) === null && Q.fromShapes(['c'], ['e']) === null,
+  drawnBad.map((c) => c.id).join(' '));
 const CSL = [0, 3, 6, 9];
 const ESL = [2, 5, 8, 11];
 const wrongIn = (st, slots) => ({ top: slots.map((k, i) => (st.top[k].p >= 8 ? i : -1)).filter((i) => i >= 0), bot: slots.map((k, i) => (st.bot[k].p < 8 ? i : -1)).filter((i) => i >= 0) });
@@ -584,6 +605,41 @@ check('Square-1 scrambles: 12 slashes, every one possible', scrS.every((s) => s.
       check('square-1: «Cómo llegar a la forma de cubo» under the scramble: straight to cube shape or to the star, each step with its picture, also from a scramble typed in (Square/Barrel: 6 /, as SpeedCubeDB)',
         toCube.shown && toCube.steps >= 1 && toCube.pics === toCube.steps && /Forma de cubo/.test(toCube.txt)
         && toStar.pics === toStar.steps && /Estrella/.test(toStar.txt) && own.steps === 7 && turns === 6 && /Son 6 \//.test(own.txt), JSON.stringify([toCube.steps, toStar.steps, own.steps, turns]));
+      // Or drawing the two layers piece by piece: it names the cube-shape case (and says to turn the puzzle over).
+      await p.check('input[name="shapeFrom"][value="draw"]');
+      const readDraw = () => p.evaluate(() => ({
+        txt: document.getElementById('starSteps').textContent, alert: !!document.querySelector('#starSteps [role="alert"]'),
+        cards: [...document.querySelectorAll('#starSteps .ev-case')].map((x) => x.dataset.case), pics: document.querySelectorAll('#drawPicTop svg, #drawPicBot svg').length,
+        off: [...document.querySelectorAll('#shapeByDraw button:disabled')].map((b) => `${b.dataset.sq1Add || 'undo'}-${b.dataset.layer || b.dataset.sq1Undo}`).sort().join(' '),
+        byScr: !document.getElementById('shapeByScr').hidden, byDraw: !document.getElementById('shapeByDraw').hidden,
+      }));
+      const drawIn = async (top, bot) => {
+        await p.click('#drawClear');
+        for (const [L, seq] of [['top', top], ['bot', bot]]) for (const k of seq) await p.click(`[data-sq1-add="${k}"][data-layer="${L}"]`);
+        return readDraw();
+      };
+      const empty = await readDraw();
+      const c53 = fshape.find((c) => c.group.startsWith('5 esquinas'));
+      const c44 = fshape.filter((c) => c.group.startsWith('4 esquinas'))[7];
+      const turned = await drawIn(...drawOf(Q.flip(stS[c53.id]), 2));
+      const direct = await drawIn(...drawOf(stS[c44.id], 5));
+      await drawIn(['c', 'c', 'c', 'c', 'c', 'e'], []);
+      const eleven = await readDraw();
+      await p.click('[data-sq1-undo="top"]');
+      const ten = await readDraw();
+      const twelve = await drawIn(['c', 'c', 'c', 'c', 'c', 'c'], ['c', 'c', 'c', 'c', 'c', 'c']);
+      const square = await drawIn(['c', 'e', 'c', 'e', 'c', 'e', 'c', 'e'], ['e', 'c', 'e', 'c', 'e', 'c', 'e', 'c']);
+      await p.click('#drawClear');
+      await p.check('input[name="shapeFrom"][value="scr"]');
+      await p.waitForSelector('.ev-star-steps li');
+      const back = await readDraw();
+      check('square-1: «Cómo llegar a la forma de cubo» drawing the layers: piece by piece within 12 slots, it names the cube-shape case with its card (turned over if the other layer has more corners), the cube itself, and a drawing without 8 corners',
+        empty.byDraw && !empty.byScr && empty.pics === 2 && /Cuando completes/.test(empty.txt) && empty.off === 'undo-bot undo-top'
+        && turned.cards.join() === c53.id && turned.txt.includes(`«${c53.name}»`) && /Antes, dale la vuelta/.test(turned.txt)
+        && direct.cards.join() === c44.id && direct.txt.includes(`«${c44.name}»`) && !/Antes, dale la vuelta/.test(direct.txt) && /c-bot|c-top|e-bot|e-top/.test(direct.off)
+        && eleven.off === 'c-top undo-bot' && ten.off === 'undo-bot' && twelve.alert && /8 esquinas/.test(twelve.txt) && !twelve.cards.length
+        && /Ya tienes la forma de cubo/.test(square.txt) && !square.cards.length && back.byScr && !back.byDraw && !back.cards.length,
+        JSON.stringify([empty.off, turned.cards, c53.id, direct.cards, c44.id, eleven.off, ten.off, twelve.alert, square.txt.slice(0, 40), back.byScr]));
       await p.evaluate(() => window.EvPage.showView('aprender'));
     }
     const got = await p.evaluate(() => ({ states: Object.fromEntries(Object.values(window.EvPage.T.sets).flatMap((s) => s.cases).map((c) => [c.id, window.EvPage.caseState(c)])), cards: document.querySelectorAll('.ev-case').length, svgs: document.querySelectorAll('.ev-case svg').length, scr: window.EvPage.state().scramble }));

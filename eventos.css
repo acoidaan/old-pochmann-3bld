@@ -246,6 +246,16 @@ body.ev-focus { padding-bottom: 20px; }
 .ev-star-steps p { margin: 0 0 4px; }
 .ev-star-steps svg { width: min(100%, 260px); height: auto; }
 .ev-star-steps .m { font-family: var(--font-mono); }
+/* Square-1: the two layers drawn by hand, to say which cube-shape case they are. */
+.sq1-draw { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px; margin: 10px 0; }
+.sq1-draw-layer { display: grid; gap: 6px; justify-items: start; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--raise); min-width: 0; }
+.sq1-draw-layer .hint { margin: 0; }
+.sq1-draw-layer .actions { gap: 6px; }
+.sq1-draw-pic svg { width: 104px; height: auto; display: block; }
+.sq1-shape .sq1-c { fill: var(--ink); stroke: var(--raise); stroke-width: 2; stroke-linejoin: round; }
+.sq1-shape .sq1-e { fill: var(--muted); stroke: var(--raise); stroke-width: 2; stroke-linejoin: round; }
+.sq1-shape .sq1-free { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.ev-draw-hit { margin: 10px 0 8px; }
 /* Square-1: the notation to play with (sq1view.js). */
 .sv { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
 .sv-h { margin: 0; font-size: 16px; }

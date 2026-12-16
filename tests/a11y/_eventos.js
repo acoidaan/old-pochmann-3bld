@@ -56,6 +56,14 @@ function seed() {
       await p.click('#modeRound');
       await p.click('#scrPicBox summary').catch(() => {});
       await run('crono · ronda');
+      if (page === 'square-1') {
+        // «Cómo llegar a la forma de cubo», drawing the two layers: the case it names, with its card.
+        await p.click('#starBox summary');
+        await p.check('input[name="shapeFrom"][value="draw"]');
+        for (const [L, seq] of [['top', 'cceccec'], ['bot', 'ecceceeee']]) for (const k of seq) await p.click(`[data-sq1-add="${k}"][data-layer="${L}"]`);
+        await p.waitForSelector('#starSteps .ev-case');
+        await run('crono · forma dibujada');
+      }
       await p.evaluate(() => window.EvPage.showView('entrenar'));
       await p.click('#trShow');
       await run('entrenar · la solución');

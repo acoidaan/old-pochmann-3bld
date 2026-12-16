@@ -423,7 +423,14 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
     const box = $('starBox');
     box.hidden = !PZ.toStar || !scramble;
     $('starSteps').innerHTML = '';
-    if (!box.hidden && box.open) fillStar();
+    if (!box.hidden && box.open) fillShape();
+  }
+  // From the scramble, or from the two layers drawn by hand.
+  const byDraw = () => document.querySelector('input[name="shapeFrom"]:checked').value === 'draw';
+  function fillShape() {
+    $('shapeByScr').hidden = byDraw();
+    $('shapeByDraw').hidden = !byDraw();
+    if (byDraw()) fillDraw(); else fillStar();
   }
   function fillStar() {
     const own = $('shapeScr').value.trim();
@@ -448,10 +455,54 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
     $('starSteps').innerHTML = `<p class="hint">${own ? 'Con tu mezcla, desde resuelto (blanco arriba, verde delante).' : 'Sujeta el puzle como queda tras la mezcla.'} En cada paso, gira las dos capas lo que dice (te queda como en el dibujo) y haz /. ${r.steps.length ? `Son ${r.steps.length} /, lo más corto.` : 'Ya está.'}</p>`
       + `<ol class="ev-star-steps">${r.steps.map((m, i) => `<li><p>${turnTxt(m)}</p>${pic(m.turned, `Paso ${i + 1}, antes de /`)}</li>`).join('')}${end}</ol>`;
   }
+  // The two layers drawn piece by piece ('c' corner, 'e' edge), clockwise as seen from each face, and which of
+  // the cube-shape cases («Después» → Forma) that is: the same shapes, maybe with the puzzle turned over.
+  const drawn = { top: [], bot: [] };
+  const slotsOf = (seq) => seq.reduce((a, k) => a + (k === 'c' ? 2 : 1), 0);
+  const LAYER = { top: { Id: 'Top', name: 'Arriba' }, bot: { Id: 'Bot', name: 'Abajo' } };
+  function drawnCase(st) {
+    const s = setOf('fforma');
+    if (!s) return null;
+    for (const [i, s2] of [st, PZ.model.flip(st)].entries()) {
+      const c = s.cases.find((x) => PZ.model.shapeTurn(s2, caseState(x)));
+      if (c) return { c, s, flipped: i === 1 };
+    }
+    return null;
+  }
+  function fillDraw() {
+    Object.entries(LAYER).forEach(([L, { Id, name }]) => {
+      const n = slotsOf(drawn[L]);
+      const nc = drawn[L].filter((k) => k === 'c').length;
+      const ne = drawn[L].length - nc;
+      const says = `${nc} ${nc === 1 ? 'esquina' : 'esquinas'} y ${ne} ${ne === 1 ? 'arista' : 'aristas'} · ${n} de 12 huecos`;
+      $(`drawPic${Id}`).innerHTML = PZ.model.shapePic(drawn[L], { label: `${name}: ${says}` });
+      $(`drawCount${Id}`).textContent = says;
+      document.querySelector(`[data-sq1-add="c"][data-layer="${L}"]`).disabled = n > 10;
+      document.querySelector(`[data-sq1-add="e"][data-layer="${L}"]`).disabled = n > 11;
+      document.querySelector(`[data-sq1-undo="${L}"]`).disabled = !n;
+    });
+    const out = $('starSteps');
+    if (slotsOf(drawn.top) < 12 || slotsOf(drawn.bot) < 12) { out.innerHTML = '<p class="hint">Cuando completes las dos capas (12 huecos cada una), te digo qué caso es.</p>'; return; }
+    const st = PZ.model.fromShapes(drawn.top, drawn.bot);
+    if (!st) { out.innerHTML = '<p class="hint" role="alert">Entre las dos capas tiene que haber 8 esquinas y 8 aristas: revisa el dibujo.</p>'; return; }
+    if (PZ.model.isSquare(st.top) && PZ.model.isSquare(st.bot)) { out.innerHTML = '<p class="ev-draw-hit"><b>¡Ya tienes la forma de cubo!</b> Sigue con las esquinas a su capa.</p>'; return; }
+    const hit = drawnCase(st);
+    if (!hit) { out.innerHTML = '<p class="hint" role="alert">No encuentro ese caso: revisa el dibujo.</p>'; return; }
+    out.innerHTML = `<p class="ev-draw-hit">Es <b>«${esc(hit.c.name)}»</b> (${esc(hit.c.group)}).${hit.flipped ? ' Antes, <b>dale la vuelta al puzle</b>: la capa de abajo pasa arriba.' : ''}</p>`
+      + `<div class="ev-cases">${caseCard(hit.c, hit.s)}</div>`;
+  }
+  $('shapeByDraw').addEventListener('click', (ev) => {
+    const add = ev.target.closest('[data-sq1-add]');
+    const undo = ev.target.closest('[data-sq1-undo]');
+    if (add) { const L = add.dataset.layer; if (slotsOf(drawn[L]) + (add.dataset.sq1Add === 'c' ? 2 : 1) <= 12) drawn[L].push(add.dataset.sq1Add); } else if (undo) drawn[undo.dataset.sq1Undo].pop();
+    else if (ev.target.closest('#drawClear')) { drawn.top = []; drawn.bot = []; } else return;
+    fillDraw();
+  });
   $('shapeScr').addEventListener('change', () => { if ($('starBox').open) fillStar(); });
   $('shapeScr').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); if ($('starBox').open) fillStar(); } });
   document.querySelectorAll('input[name="shapeGoal"]').forEach((r) => r.addEventListener('change', () => { if ($('starBox').open) fillStar(); }));
-  $('starBox').addEventListener('toggle', () => { if ($('starBox').open && !$('starSteps').innerHTML) fillStar(); });
+  document.querySelectorAll('input[name="shapeFrom"]').forEach((r) => r.addEventListener('change', fillShape));
+  $('starBox').addEventListener('toggle', () => { if ($('starBox').open && !$('starSteps').innerHTML) fillShape(); });
   $('newScr').addEventListener('click', () => { if (!['run', 'inspect', 'ihold', 'iready'].includes(timer.phase)) newScramble(); });
   const inspectOn = () => D.settings().inspect;
   const typing = (el) => el && ((el.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit'].includes(el.type)) || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
