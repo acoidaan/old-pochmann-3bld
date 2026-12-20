@@ -166,7 +166,7 @@ const SOLVE = ["D R' F2 L", "U R U' R'", "U' F' U F", "L' U' L", "U B U' B'", "F
   check('cross: one turn done → the next one', (await p.evaluate(() => document.getElementById('ctNow').textContent)) === (mv[1] || mv[0]));
   await turn(p, mv.slice(1).join(' '));
   await p.waitForTimeout(100);
-  check('cross: the shortest done step by step', (await ctPhase()) === 'done' && /¡Hecha!/.test(await p.evaluate(() => document.getElementById('crossTr').innerText)));
+  check('cross: the shortest done step by step', (await ctPhase()) === 'done' && /Hecha\./.test(await p.evaluate(() => document.getElementById('crossTr').innerText)));
   // Again, and this time I try it myself: it does not count for the averages.
   await p.click('#ctRewind');
   await turn(p, await p.evaluate(() => [...document.querySelectorAll('.fr-ct-seq .sm')].map((e) => e.textContent).join(' ')));
@@ -176,7 +176,7 @@ const SOLVE = ["D R' F2 L", "U R U' R'", "U' F' U F", "L' U' L", "U B U' B'", "F
   await turn(p, best.moves);
   await p.waitForTimeout(100);
   const rtText = await p.evaluate(() => document.getElementById('crossTr').innerText.replace(/\s+/g, ' '));
-  check('cross: a repeat is shown but not kept', /¡La más corta!/.test(rtText) && /repetida/.test(rtText) && /Últimas 1:/.test(rtText), rtText.slice(0, 300));
+  check('cross: a repeat is shown but not kept', /La más corta/.test(rtText) && /repetida/.test(rtText) && /Últimas 1:/.test(rtText), rtText.slice(0, 300));
   await p.evaluate(() => document.getElementById('cubeOff').click());
   await p.click('#ctGo');
   await p.waitForFunction(() => window.Fridrich._.ct.phase === 'scramble', null, { timeout: 30000 });

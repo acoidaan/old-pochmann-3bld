@@ -140,7 +140,7 @@
     steps.push({ alg: alg.moves, label: alg.name, text: `${alg.name}: la pegatina del buffer (${mode.read}) entra en ${mode.swap} y la ${L} pasa al buffer.` });
     undo.forEach((m, i) => steps.push({
       alg: m.text, label: m.text,
-      text: `Deshacer ${i + 1}/${undo.length}: <b>${m.text}</b>` + (i === undo.length - 1 ? ` → la pegatina del buffer ha acabado en ${L}. ¡Listo!` : ''),
+      text: `Deshacer ${i + 1}/${undo.length}: <b>${m.text}</b>` + (i === undo.length - 1 ? ` → la pegatina del buffer ha acabado en ${L}. Listo.` : ''),
     }));
     return steps;
   }
@@ -152,7 +152,7 @@
         : 'Aristas terminadas… pero como has hecho 3 T-perms (impar), las esquinas UFR y UBR se han quedado cambiadas.',
     }));
     steps.push({ alg: ALGS.P.moves, label: 'R-perm', text: 'R-perm: UFR y UBR vuelven a su sitio. A cambio, las aristas UL y UB quedan cambiadas.' });
-    steps.push({ alg: shot('corner', 'O'), label: 'O', text: 'Esquina O: la Y-perm también cambia UL y UB, así que las devuelve a su sitio. ¡Cubo resuelto!' });
+    steps.push({ alg: shot('corner', 'O'), label: 'O', text: 'Esquina O: la Y-perm también cambia UL y UB, así que las devuelve a su sitio. Cubo resuelto.' });
     return steps;
   }
   function parityQuestion() {
@@ -261,7 +261,7 @@
       id: 'completa', title: 'Tu primera resolución', steps: [
         { html: `<p>Ahora, todo junto con un cubo fácil. Mezcla tu cubo con este scramble (blanco arriba, verde delante):</p><p class=scr-box>${FINAL_SCR}</p><p>Debería quedar como el dibujo.</p>`, cube: { state: S_FINAL } },
         { html: '<p>Haz el memo completo: primero las aristas y luego las esquinas. Puedes mirar el dibujo o tu cubo.</p>', cube: { state: S_FINAL }, task: { type: 'memo', state: S_FINAL } },
-        { html: '<p>¡Memo correcto! Ahora resuélvelo con la <b>ejecución guiada</b>: carga este scramble y tu memo en «Practicar» y sigue los pasos con el cubo en la mano. Cuando lo consigas, prueba con un scramble de verdad y el cronómetro.</p>', action: { label: 'Abrir la ejecución guiada', run: () => {
+        { html: '<p>Memo correcto. Ahora resuélvelo con la <b>ejecución guiada</b>: carga este scramble y tu memo en «Practicar» y sigue los pasos con el cubo en la mano. Cuando lo consigas, prueba con un scramble de verdad y el cronómetro.</p>', action: { label: 'Abrir la ejecución guiada', run: () => {
           const m = runtime.finalMemo || { e: 'XR LD', c: 'UM' };
           OP.loadPractice(FINAL_SCR, m.e, m.c);
           OP.showView('practicar');
@@ -326,7 +326,7 @@
     head.appendChild(dots);
     art.appendChild(head);
     if (allDone) {
-      art.appendChild(el('div', 'lesson-text', '<p><b>¡Has terminado el tutorial!</b> Ya conoces todo el método. Lo siguiente es practicar: genera scrambles en «Practicar», mide tus tiempos en «Cronómetro» y repasa los setups en «Entrenar».</p>'));
+      art.appendChild(el('div', 'lesson-text', '<p><b>Has terminado el tutorial.</b> Ya conoces todo el método. Lo siguiente es practicar: genera scrambles en «Practicar», mide tus tiempos en «Cronómetro» y repasa los setups en «Entrenar».</p>'));
       root.appendChild(art);
       return;
     }
@@ -458,10 +458,10 @@
         k++;
         if (k === pool.length) {
           t.prompt.innerHTML = `Has encontrado las ${pool.length}.`;
-          t.say('¡Perfecto!', 'ok');
+          t.say('Perfecto', 'ok');
           t.net.paint(solved(), { labels: task.kind });
           t.done();
-        } else { t.say('¡Bien!', 'ok'); ask(); }
+        } else { t.say('Bien', 'ok'); ask(); }
         return;
       }
       t.net.flash(pos, false);
@@ -489,7 +489,7 @@
       found.add(k);
       PIECE_OF[pos].forEach((q) => hl.add(q));
       draw();
-      if (found.size === wanted.size) { t.say('¡Eso es! Dos aristas (UR y UL) y dos esquinas (UFR y UBR).', 'ok'); t.done(); }
+      if (found.size === wanted.size) { t.say('Eso es. Dos aristas (UR y UL) y dos esquinas (UFR y UBR).', 'ok'); t.done(); }
       else t.say(`${pieceName(pos)}: sí. Te faltan ${wanted.size - found.size}.`, 'ok');
     };
     draw();
@@ -564,7 +564,7 @@
       answered = true;
       inp.readOnly = true;
       const table = mode.table[L];
-      t.say(`¡Correcto!${res.norm !== table ? ` Tu tabla usa <code>${table}</code>.` : ''}`, 'ok');
+      t.say(`Correcto${res.norm !== table ? `. Tu tabla usa <code>${table}</code>.` : ''}`, 'ok');
       if (k === letters.length - 1) { okb.disabled = true; t.prompt.innerHTML = 'Has hecho las cuatro.'; t.done(); } else okb.textContent = 'Siguiente';
       okb.focus();
     });
@@ -625,7 +625,7 @@
       if (res.ok) {
         finished = true;
         t.prompt.innerHTML = `Memo completo: <b>${pairsOf(letters)}</b>`;
-        t.say(`¡Correcto! ${letters.length} letras${task.kind === 'edge' ? (letters.length % 2 ? ': número impar, habría paridad.' : ': número par, sin paridad.') : '.'}`, 'ok');
+        t.say(`Correcto. ${letters.length} letras${task.kind === 'edge' ? (letters.length % 2 ? ': número impar, habría paridad.' : ': número par, sin paridad.') : '.'}`, 'ok');
         draw();
         t.done();
         return;
@@ -674,7 +674,7 @@
       const best = letters[0];
       const setup = mode.table[best];
       t.net.paint(task.state, { marks: marks(BUF_E), hl: piecesSet(task.state, task.kind) });
-      t.say(`¡Bien! La ${L} vale. Sirve cualquier pegatina de las aristas sin resolver (${letters.join(', ')}). La más cómoda según tu tabla es la <b>${best}</b>${setup ? ` (setup ${setup})` : ' (no necesita setup)'}.`, 'ok');
+      t.say(`Bien. La ${L} vale. Sirve cualquier pegatina de las aristas sin resolver (${letters.join(', ')}). La más cómoda según tu tabla es la <b>${best}</b>${setup ? ` (setup ${setup})` : ' (no necesita setup)'}.`, 'ok');
       t.done();
     };
   }
@@ -695,7 +695,7 @@
       const err = OP.traceMemo(task.state, e, c);
       if (err) { t.say(OP.errorText(err), 'ko'); return; }
       runtime.finalMemo = { e: pairsOf(e), c: pairsOf(c) };
-      t.say(`¡Correcto! Aristas <b>${pairsOf(e)}</b>${e.length % 2 ? ' (impar: con paridad)' : ''} · esquinas <b>${pairsOf(c)}</b>.`, 'ok');
+      t.say(`Correcto. Aristas <b>${pairsOf(e)}</b>${e.length % 2 ? ' (impar: con paridad)' : ''} · esquinas <b>${pairsOf(c)}</b>.`, 'ok');
       t.done();
     });
   }

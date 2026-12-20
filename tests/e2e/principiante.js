@@ -197,7 +197,7 @@ const check = (name, ok, extra) => results.push(`${ok ? 'PASS' : 'FAIL'} ${name}
     return { n: t.length, sp: r && r.sp, help: r && r.help, rows: document.querySelectorAll('#splits tbody tr').length, done: document.querySelectorAll('#liveSteps li.done').length, live: document.getElementById('liveNow').innerText, toast: document.getElementById('toast').innerText };
   });
   check('resolver: solving it stops the clock; the time keeps each step (time and turns)', fin.n === 1 && Array.isArray(fin.sp) && fin.sp.length === 7 && fin.sp.every((x) => x && x[1] > 0 || (x && x[1] >= 0)) && fin.rows === 7 && fin.help === 1, JSON.stringify(fin.sp));
-  check('resolver: «¡Resuelto!», the 7 steps done and «¡Tu primer cubo resuelto!»', /Resuelto/.test(fin.live) && fin.done === 7 && /primer cubo/.test(fin.toast), JSON.stringify({ done: fin.done, toast: fin.toast }));
+  check('resolver: «Resuelto», the 7 steps done and «¡Tu primer cubo resuelto!»', /Resuelto/.test(fin.live) && fin.done === 7 && /primer cubo/.test(fin.toast), JSON.stringify({ done: fin.done, toast: fin.toast }));
   await p.locator('#splits').screenshot({ path: `${SHOTS}/principiante-pasos-1200.png` });
 
   // «Contra el reloj»: no help while it runs.
@@ -222,7 +222,7 @@ const check = (name, ok, extra) => results.push(`${ok ? 'PASS' : 'FAIL'} ${name}
   check('entrenar, con el cubo: how to leave it at the start of the step, from wherever it is', setup.phase === 'setup' && setup.setup.split(' ').length >= 6 && /blanco arriba/.test(setup.text), JSON.stringify({ phase: setup.phase, text: setup.text.slice(0, 120) }));
   await p.evaluate((s) => window.Principiante.cube().link.turn(s), setup.setup);
   const tReady = await p.evaluate(() => ({ phase: window.Principiante._.tr.phase, stage: window.Lbl.read(window.Principiante.cube().state).stage, text: document.getElementById('trBox').innerText }));
-  check('entrenar, con el cubo: then «¡Ya!», the cube right at the yellow face, and the help for it', tReady.phase === 'ready' && tReady.stage === 4 && /¡Ya!/.test(tReady.text) && /La cara amarilla/.test(tReady.text), JSON.stringify({ phase: tReady.phase, stage: tReady.stage }));
+  check('entrenar, con el cubo: then «Listo», the cube right at the yellow face, and the help for it', tReady.phase === 'ready' && tReady.stage === 4 && /Listo\./.test(tReady.text) && /La cara amarilla/.test(tReady.text), JSON.stringify({ phase: tReady.phase, stage: tReady.stage }));
   guard = 0;
   while (guard++ < 6 && (await p.evaluate(() => window.Principiante._.tr.phase)) !== 'result') await doNext(p);
   const res = await p.evaluate(() => ({ phase: window.Principiante._.tr.phase, text: document.getElementById('trBox').innerText, rec: JSON.parse(localStorage.getItem('lbl:train:v1')).yface, chip: document.querySelector('[data-step="4"] small').innerText }));

@@ -77,7 +77,7 @@
           <a class="pl-phase-name" href="${esc(ev.href)}">${ICON[ev.id]}<span>${esc(ev.name)}</span></a>
           <p class="pl-phase-method">${esc(ev.method)}</p>
           <p class="pl-phase-prog">${esc(progressLine(ev.id))}</p>
-          <p class="hint">${s.goals[0].done && s.goals[1].done ? '¡Las dos metas cumplidas!' : `${g.done ? '✓ ' : ''}${esc(g.text)}: ${esc(g.note)}`}</p>
+          <p class="hint">${s.goals[0].done && s.goals[1].done ? 'Las dos metas cumplidas' : `${g.done ? '✓ ' : ''}${esc(g.text)}: ${esc(g.note)}`}</p>
         </li>`;
     }).join('');
   }

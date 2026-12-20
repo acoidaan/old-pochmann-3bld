@@ -310,7 +310,7 @@
           ? ['Un lado ya tiene la capa de arriba entera de un color.', `${hold.replace('.', ',')} ese lado queda detrás.`, 'Haz el algoritmo. Si no queda resuelto, hazlo otra vez.']
           : ['Ningún lado tiene la capa de arriba entera de un color.', 'Haz el algoritmo una vez, desde cualquier lado: luego ya habrá uno.'],
       };
-      case 'auf': return { title: '¡Último giro!', lines: [`Gira la capa de arriba ${turnWords(p.pre)} y está resuelto.`] };
+      case 'auf': return { title: 'Último giro', lines: [`Gira la capa de arriba ${turnWords(p.pre)} y está resuelto.`] };
       default: return { title: '', lines: [] };
     }
   }
@@ -331,7 +331,7 @@
     return `<p class="pr-moves">${chips.slice(0, pre.length).join(' ')}${sep}${chips.slice(pre.length).join(' ')}</p>`;
   }
   function planHtml(p, pos = -1, opts = {}) {
-    if (p.kind === 'solved') return '<p class="pr-done-big">¡Resuelto!</p>';
+    if (p.kind === 'solved') return '<p class="pr-done-big">Resuelto</p>';
     const w = planWords(p);
     const pic = planPicture(p, opts.small ? 'small' : '');
     const caption = p.kind === 'daisy' || p.kind === 'auf' ? 'Así está ahora'
@@ -484,7 +484,7 @@
     const nx = nextToLearn();
     $('path').innerHTML = STEPS.map((s) => `<li class="${isKnown(s.id) ? 'known' : nx && nx.id === s.id ? 'next' : ''}"><a href="#paso-${s.n}"><span class="pr-n">${isKnown(s.id) ? '✓' : s.n}</span>${esc(s.short)}</a></li>`).join('');
     const n = STEPS.filter((s) => isKnown(s.id)).length;
-    $('knownCount').textContent = n === 7 ? '¡Te los sabes todos!' : `Te sabes ${n} de 7`;
+    $('knownCount').textContent = n === 7 ? 'Te los sabes todos' : `Te sabes ${n} de 7`;
   }
   function renderBasics() {
     const turn = (m) => `<figure class="pr-fig">${iso(fromBase(m), { size: 'small', label: `El cubo después de ${m}` })}<figcaption><b>${esc(m)}</b></figcaption></figure>`;
@@ -538,7 +538,7 @@
     const card = ev.target.closest('.pr-step');
     card.classList.toggle('known', ev.target.checked);
     card.querySelector('.pr-badge').textContent = ev.target.checked ? '✓' : STEPS.find((s) => s.id === id).n;
-    if (ev.target.checked) toast(`«${STEPS.find((s) => s.id === id).name}»: ¡aprendido!`);
+    if (ev.target.checked) toast(`«${STEPS.find((s) => s.id === id).name}»: aprendido`);
   });
   $('steps').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-try]');
@@ -890,7 +890,7 @@
       return `<li class="${cls}"><span class="pr-sn" aria-hidden="true">${s.n}</span><span class="pr-sl">${esc(s.short)}</span>${t}</li>`;
     }).join('');
     let html;
-    if (solvedNow) html = timer.phase === 'done' ? '<p class="pr-done-big">¡Resuelto!</p>' : '<p class="fr-note">Tu cubo está resuelto. Mézclalo con los giros de arriba (blanco arriba, verde delante) y aquí te iré diciendo qué hacer.</p>';
+    if (solvedNow) html = timer.phase === 'done' ? '<p class="pr-done-big">Resuelto</p>' : '<p class="fr-note">Tu cubo está resuelto. Mézclalo con los giros de arriba (blanco arriba, verde delante) y aquí te iré diciendo qué hacer.</p>';
     else if (scrambling) html = '<p class="fr-note">Mezclando… Cuando acabes, dale la vuelta: amarillo arriba.</p>';
     else if (settings.mode === 'clock' && (running || done(follow))) html = running ? `<p class="fr-note"><b>${esc(STEPS[Math.min(stage, 6)].name)}</b> · sin ayuda</p>` : '<p class="fr-note">Sin ayuda: el reloj empieza con tu primer giro.</p>';
     else if (info && info.plan) html = planHtml(info.plan, info.held ? -1 : info.pos, { note: info.held ? HELD_NOTE : '' });
@@ -1114,7 +1114,7 @@
     save(K.train, train);
     changed();
     renderPick();
-    toast('¡Hecho!');
+    toast('Hecho');
     trNext();
   }
   function trHowHtml() {
@@ -1142,7 +1142,7 @@
       if (F.lost) html += '<p class="hint bad">Te has perdido. <button class="btn" type="button" data-tr="again">Empezar desde como está</button></p>';
       else if (F.off.length) html += `<p class="hint bad">Ese giro no toca. Deshaz: <b>${esc(undoText(F))}</b></p>`;
     } else if (tr.phase === 'ready' || tr.phase === 'solving') {
-      html += tr.phase === 'ready' ? `<p class="fr-big">¡Ya! Dale la vuelta (amarillo arriba) y haz ${esc(s.name.toLowerCase())}.</p>` : `<p class="fr-note">Haciéndolo… ${tr.moves} ${tr.moves === 1 ? 'giro' : 'giros'}</p>`;
+      html += tr.phase === 'ready' ? `<p class="fr-big">Listo. Dale la vuelta (amarillo arriba) y haz ${esc(s.name.toLowerCase())}.</p>` : `<p class="fr-note">Haciéndolo… ${tr.moves} ${tr.moves === 1 ? 'giro' : 'giros'}</p>`;
       if (settings.trHelp) {
         const info = tr.live.info || liveStep(tr.live, cube.state);
         if (info && info.plan && info.plan.kind !== 'solved') {

@@ -201,10 +201,10 @@
         } else if (ct.phase === 'done') {
           const r = ct.result || {};
           const b = ct.best;
-          if (ct.replayed) html += '<p class="fr-big ok">¡Hecha! Así es la más corta.</p>';
+          if (ct.replayed) html += '<p class="fr-big ok">Hecha. Así es la más corta.</p>';
           else if (r.n != null) {
             const extra = r.n - r.opt;
-            html += `<p class="fr-big ${extra <= 0 ? 'ok' : ''}">${extra <= 0 ? '¡La más corta!' : `${r.n} giros: ${extra} más que la más corta`}</p>`
+            html += `<p class="fr-big ${extra <= 0 ? 'ok' : ''}">${extra <= 0 ? 'La más corta' : `${r.n} giros: ${extra} más que la más corta`}</p>`
               + `<p class="fr-note">Tu cruz, en ${f1(r.t)} s${r.over ? ' (pasaste de los 15 s planeando)' : ''}${r.retry ? ' (repetida: no cuenta para las medias)' : ''}: ${algHtml(r.mine)}</p>`;
           }
           html += `<p class="fr-note">La más corta (${b.length} ${b.length === 1 ? 'giro' : 'giros'}): ${b.rotation ? `<span class="muted">${esc(b.rotation)}</span> ` : ''}${b.moves ? algHtml(b.moves) : '<i>ya estaba hecha</i>'}</p>`

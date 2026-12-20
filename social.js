@@ -411,7 +411,7 @@
           return `<tr${r.mine ? ' class=me' : ''}><td>${r.ok ? pos : '—'}</td><td>${esc(r.name)}${r.mine ? ' (tú)' : ''}</td><td>${fmt(r.memo + r.exec)}</td><td>${fmt(r.memo)}</td><td>${fmt(r.exec)}</td>`
             + `<td><span class='pill ${r.ok ? 'ok' : 'dnf'}'>${r.ok ? 'Resuelto' : 'DNF'}</span></td></tr>`;
         }).join('') + '</tbody></table></div>'
-      : '<p class=empty-note>Todavía nadie lo ha hecho. ¡Sé el primero!</p>';
+      : '<p class=empty-note>Todavía nadie lo ha hecho. Sé el primero.</p>';
     card.innerHTML = `<div class=panel-head><h2>Reto de ${esc(d.by)}</h2><span class=hint>Scramble ${KIND_LABEL[d.kind] || 'completo'} · ${dateText(d.at)} · ${d.results.length} ${d.results.length === 1 ? 'participante' : 'participantes'}</span></div>`
       + `<p class=scr-box>${esc(d.scramble)}</p>`
       + '<div class=actions>'

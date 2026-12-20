@@ -42,6 +42,9 @@ function seed(level) {
   };
   let { ctx, p } = await open({ viewport: { width: 1280, height: 900 } });
 
+  const btnLinks = await p.evaluate(() => [...document.querySelectorAll('a.btn')].map((a) => { const c = getComputedStyle(a); return { t: a.textContent, line: c.textDecorationLine, color: c.color }; }));
+  check('links that look like buttons: no underline, not the browser blue', btnLinks.length > 0 && btnLinks.every((l) => l.line === 'none' && l.color !== 'rgb(0, 0, 238)'), JSON.stringify(btnLinks));
+
   const menu = await p.evaluate(() => ({ n: document.querySelectorAll('#sxMenu a[data-sx]').length, here: (document.querySelector('#sxMenu a[aria-current="page"]') || {}).textContent || '' }));
   check('the section menu with its 8 sections, «Mi plan» marked', menu.n === 8 && /Mi plan/.test(menu.here), JSON.stringify(menu));
   const phases = await p.evaluate(() => [...document.querySelectorAll('#phases > li')].map((li) => ({ cls: li.className, name: li.querySelector('.pl-phase-name').textContent.trim(), prog: li.querySelector('.pl-phase-prog').textContent, href: li.querySelector('.pl-phase-name').getAttribute('href') })));
@@ -142,6 +145,8 @@ function seed(level) {
     ({ ctx, p } = await open(opts, '', scheme));
     const o = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - window.innerWidth, out: [...document.querySelectorAll('main *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > window.innerWidth + 1 && !e.closest('.fr-table'); }).length }));
     check(`${label}: no sideways scroll, nothing sticking out`, o.over <= 0 && o.out === 0, JSON.stringify(o));
+    const top = await p.evaluate(() => document.querySelector('h1').getBoundingClientRect().top);
+    check(`${label}: the title does not touch the top edge`, top >= 8, String(top));
     await ctx.close();
   }
 

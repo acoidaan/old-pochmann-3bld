@@ -1039,7 +1039,7 @@
     let html = '';
     if (solvedNow) {
       html = timer.phase === 'done' || !settings.timed
-        ? '<p class="fr-big ok">¡Resuelto!</p>'
+        ? '<p class="fr-big ok">Resuelto</p>'
         : '<p class="fr-note">Cubo resuelto. Mézclalo con el scramble de arriba.</p>';
     } else if (!scrambled) {
       html = '<p class="fr-note">Cuando acabes de mezclar, aquí verás cada paso: la cruz, las parejas y el caso de la última capa con su algoritmo.</p>';
@@ -2303,7 +2303,7 @@
       const want = stepAt(c);
       html += tr.first
         ? `<p class="fr-note">Resuélvelo… ${read.stage < want ? '<span class="bad">se ha deshecho el paso anterior</span>' : ''}</p>`
-        : '<p class="fr-big">¡Ya! ¿Qué caso es? Resuélvelo.</p>';
+        : '<p class="fr-big">Listo. ¿Qué caso es? Resuélvelo.</p>';
       // «Ver el algoritmo» is this case's eye: open, it comes in view every time this case comes up.
       const shown = peekOn(c.id);
       if (shown) tr.peeked = true;
@@ -3612,7 +3612,7 @@
       const m = f.id === 'rkAccept' ? [null, lg.invite] : String($('rkCode').value).trim().toLowerCase().match(/([a-z0-9]{8})\s*$/);
       if (!name) { toast('Escribe tu nombre'); return; }
       if (!m) { toast('Ese código no es válido: son 8 letras y números'); return; }
-      act(async () => { addLeague(await api(`api/liga?code=${m[1]}`, { action: 'join', player: playerBody(), best: myBests(), n: times.length })); lg.invite = null; toast('¡Dentro!'); });
+      act(async () => { addLeague(await api(`api/liga?code=${m[1]}`, { action: 'join', player: playerBody(), best: myBests(), n: times.length })); lg.invite = null; toast('Dentro'); });
     } else if (f.id === 'rkRename') {
       const name = takeName();
       if (!name) return;
@@ -3704,7 +3704,7 @@
     const v = value(r);
     const d = v - duel.t;
     duel.result = !Number.isFinite(v) ? `DNF contra el ${fmt(duel.t)} de ${duel.who}.`
-      : d < 0 ? `¡Le has ganado a ${duel.who} por ${(-d / 1000).toFixed(2)} s! (${fmt(v)} contra ${fmt(duel.t)})`
+      : d < 0 ? `Le has ganado a ${duel.who} por ${(-d / 1000).toFixed(2)} s (${fmt(v)} contra ${fmt(duel.t)})`
         : d === 0 ? `Empate con ${duel.who}: ${fmt(v)}.` : `${duel.who} te gana por ${(d / 1000).toFixed(2)} s (${fmt(v)} contra ${fmt(duel.t)}).`;
     toast(duel.result);
     renderDuel();

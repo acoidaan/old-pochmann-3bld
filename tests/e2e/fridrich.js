@@ -393,7 +393,7 @@ const SOLVE = ["D R' F2 L", "U R U' R'", "U' F' U F", "L' U' L", "U B U' B'", "F
   await turn(t1.setup);
   await p.waitForTimeout(100);
   const ready = await p.evaluate(() => ({ ready: !!window.Fridrich._.tr.ready, text: document.getElementById('trBox').innerText }));
-  check('train/cube: done the setup → «¡Ya!»', ready.ready && /¡Ya!/.test(ready.text), ready.text.slice(0, 120));
+  check('train/cube: done the setup → «Listo»', ready.ready && /Listo\./.test(ready.text), ready.text.slice(0, 120));
   const read = await p.evaluate(() => {
     const C = window.Cfop;
     const r = C.readCube(window.Fridrich.cube().state, 'U');

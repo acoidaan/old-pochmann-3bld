@@ -415,7 +415,7 @@
       const readL = mode.letterOf[ui.track.bufId];
       const nextL = mode.letterOf[ui.track.tgtId];
       const last = ui.step === ui.steps.length - 1;
-      const done = last && isSolved(ui.states[ui.step]) ? ' <b>¡Cubo resuelto!</b>' : '';
+      const done = last && isSolved(ui.states[ui.step]) ? ' <b>Cubo resuelto</b>' : '';
       const landed = readL === L ? `${L} ya está en su sitio.` : `${readL} queda aparcada en ${L}.`;
       if (s.kind === 'start') {
         let msg = `En el buffer (${mode.read}) lees <b>${readL}</b>.`;
@@ -1441,7 +1441,7 @@
       delete s.peek[L];
       const next = costly(s.kind, [...s.set, ...s.done])[0];
       if (next) s.set.push(next);
-      msg = ` <span class=tr-ses-note><b>¡${L} dominada!</b>${next ? ` Entra la ${next}.` : ''}</span>`;
+      msg = ` <span class=tr-ses-note><b>${L} dominada</b>${next ? ` Entra la ${next}.` : ''}</span>`;
       if (!s.set.length) msg += ' <span class=tr-ses-note>Has dominado todas las letras.</span>';
     }
     saveSes();
@@ -1809,7 +1809,7 @@
     if (st.end) {
       const done = stateBefore(ui.tokens.length);
       $('guideCtx').textContent = '';
-      mv.textContent = '¡Hecho!';
+      mv.textContent = 'Hecho';
       mv.className = 'guide-move is-alg';
       const err = done && isSolved(done) ? null : firstError();
       $('guideSeq').textContent = done && isSolved(done)

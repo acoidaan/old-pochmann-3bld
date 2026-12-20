@@ -110,7 +110,7 @@ const check = (name, ok, extra) => results.push(`${ok ? 'PASS' : 'FAIL'} ${name}
   check('try it: their scramble in your timer, with who and what to beat', duel.view === 'crono' && duel.scr === theirScr && /El scramble del single de Pablo \([01]\.\d\d\): ¿le ganas\?/.test(duel.line), JSON.stringify(duel));
   await timed(A.p, 200);
   const res = await A.p.evaluate(() => document.getElementById('duel').innerText);
-  check('try it: after the solve, who won and by how much', /(¡Le has ganado a Pablo por \d\.\d\d s!|Pablo te gana por \d\.\d\d s|Empate con Pablo)/.test(res), res);
+  check('try it: after the solve, who won and by how much', /(Le has ganado a Pablo por \d\.\d\d s|Pablo te gana por \d\.\d\d s|Empate con Pablo)/.test(res), res);
   await B.p.screenshot({ path: `${SHOTS}/fridrich-ranking-pixel7.png`, fullPage: true });
   const over = await B.p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check('phone: the ranking fits', over <= 0, String(over));

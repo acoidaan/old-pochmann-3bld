@@ -334,7 +334,7 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
       D.setKnown(EV, k.dataset.known, on);
       renderPath();
       D.changed();
-      if (on) toast(knownSteps() === T.steps.length ? '¡El método entero! Márcalo arriba cuando te salga sin mirar' : 'Paso aprendido');
+      if (on) toast(knownSteps() === T.steps.length ? 'El método entero. Márcalo arriba cuando te salga sin mirar' : 'Paso aprendido');
       return;
     }
     const t = ev.target.closest('[data-try]');
@@ -375,8 +375,8 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
     let msg;
     if (!tryS.k) msg = 'El caso, antes de empezar. Pulsa «Siguiente» para ver cada giro.';
     else if (tryS.k < n) msg = `Hecho ${esc(tryS.toks[tryS.k - 1])} (${tryS.k} de ${n}). Ahora: <b>${esc(tryS.toks[tryS.k])}</b>`;
-    else if (tryS.c.shape && PZ.shapeNow) msg = PZ.shapeNow(st) ? '¡Forma de cubo! Las dos capas son cuadradas.' : 'Fin del algoritmo.';
-    else msg = PZ.solvedNow(st) ? '¡Resuelto!' : 'Fin del algoritmo: el paso está hecho (lo demás se arregla en los pasos siguientes).';
+    else if (tryS.c.shape && PZ.shapeNow) msg = PZ.shapeNow(st) ? 'Forma de cubo. Las dos capas son cuadradas.' : 'Fin del algoritmo.';
+    else msg = PZ.solvedNow(st) ? 'Resuelto' : 'Fin del algoritmo: el paso está hecho (lo demás se arregla en los pasos siguientes).';
     $('tryNow').innerHTML = msg;
     const had = document.activeElement;
     $('tryPrev').disabled = tryS.k === 0;
@@ -447,10 +447,10 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
     if (goal === 'star') {
       const other = r.at === 'top' ? last.bot : last.top;
       const caseOf = T.sets.forma && T.sets.forma.cases.find((c) => c.id === `forma-${PZ.starGap(other)}`);
-      end = `<li><p><b>¡Estrella${r.at === 'bot' ? ' abajo' : ''}!</b> ${r.at === 'bot' ? 'Dale la vuelta al puzle para tenerla arriba. ' : ''}${caseOf ? `Ahora sigue con «${esc(caseOf.name)}» de Aprender → La forma de cubo.` : ''}</p>${pic(last, 'La estrella')}</li>`;
+      end = `<li><p><b>Estrella${r.at === 'bot' ? ' abajo' : ''}.</b> ${r.at === 'bot' ? 'Dale la vuelta al puzle para tenerla arriba. ' : ''}${caseOf ? `Ahora sigue con «${esc(caseOf.name)}» de Aprender → La forma de cubo.` : ''}</p>${pic(last, 'La estrella')}</li>`;
     } else {
       const al = r.align && (r.align.x || r.align.y) ? ` Gira <b class="m">(${r.align.x},${r.align.y})</b> para dejar las dos capas rectas.` : '';
-      end = `<li><p><b>¡Forma de cubo!</b>${al} Sigue con las esquinas a su capa. Si la capa del medio queda torcida, se arregla al final.</p>${pic(r.align ? r.align.after : last, 'La forma de cubo')}</li>`;
+      end = `<li><p><b>Forma de cubo</b>${al} Sigue con las esquinas a su capa. Si la capa del medio queda torcida, se arregla al final.</p>${pic(r.align ? r.align.after : last, 'La forma de cubo')}</li>`;
     }
     $('starSteps').innerHTML = `<p class="hint">${own ? 'Con tu mezcla, desde resuelto (blanco arriba, verde delante).' : 'Sujeta el puzle como queda tras la mezcla.'} En cada paso, gira las dos capas lo que dice (te queda como en el dibujo) y haz /. ${r.steps.length ? `Son ${r.steps.length} /, lo más corto.` : 'Ya está.'}</p>`
       + `<ol class="ev-star-steps">${r.steps.map((m, i) => `<li><p>${turnTxt(m)}</p>${pic(m.turned, `Paso ${i + 1}, antes de /`)}</li>`).join('')}${end}</ol>`;
@@ -485,7 +485,7 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
     if (slotsOf(drawn.top) < 12 || slotsOf(drawn.bot) < 12) { out.innerHTML = '<p class="hint">Cuando completes las dos capas (12 huecos cada una), te digo qué caso es.</p>'; return; }
     const st = PZ.model.fromShapes(drawn.top, drawn.bot);
     if (!st) { out.innerHTML = '<p class="hint" role="alert">Entre las dos capas tiene que haber 8 esquinas y 8 aristas: revisa el dibujo.</p>'; return; }
-    if (PZ.model.isSquare(st.top) && PZ.model.isSquare(st.bot)) { out.innerHTML = '<p class="ev-draw-hit"><b>¡Ya tienes la forma de cubo!</b> Sigue con las esquinas a su capa.</p>'; return; }
+    if (PZ.model.isSquare(st.top) && PZ.model.isSquare(st.bot)) { out.innerHTML = '<p class="ev-draw-hit"><b>Ya tienes la forma de cubo.</b> Sigue con las esquinas a su capa.</p>'; return; }
     const hit = drawnCase(st);
     if (!hit) { out.innerHTML = '<p class="hint" role="alert">No encuentro ese caso: revisa el dibujo.</p>'; return; }
     out.innerHTML = `<p class="ev-draw-hit">Es <b>«${esc(hit.c.name)}»</b> (${esc(hit.c.group)}).${hit.flipped ? ' Antes, <b>dale la vuelta al puzle</b>: la capa de abajo pasa arriba.' : ''}</p>`
@@ -863,7 +863,7 @@ const ROTS = ['', 'y', 'y2', "y'"].flatMap((a) => ['', 'x', 'x2', "x'", 'z', "z'
   function answer(ok) {
     const t = D.trainAnswer(EV, tr.id, ok);
     D.changed();
-    if (ok && t.streak === DONE) toast('¡Caso dominado!');
+    if (ok && t.streak === DONE) toast('Caso dominado');
     nextCase();
     const sb = $('trShow');
     if (sb) sb.focus();

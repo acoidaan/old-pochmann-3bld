@@ -102,7 +102,7 @@
   function renderProgress() {
     const n = TARGETS.filter(known).length;
     const el = document.getElementById('m2Progress');
-    if (el) el.textContent = n === TARGETS.length ? '¡Te sabes las 22!' : `Te sabes ${n} de ${TARGETS.length} letras`;
+    if (el) el.textContent = n === TARGETS.length ? 'Te sabes las 22' : `Te sabes ${n} de ${TARGETS.length} letras`;
     root.querySelectorAll('[data-m2-letter]').forEach((b) => b.classList.toggle('known', known(b.dataset.m2Letter)));
   }
 
